@@ -46,10 +46,13 @@ input.code{font-size:26px;letter-spacing:.35em;font-weight:900}
 #gate p{color:#7a5a40;font-weight:800;margin:0;text-align:center;line-height:1.55;flex:none}
 #gateBtn{padding:16px 44px;border-radius:999px;background:#e0524d;border:3px solid #4a3428;color:#fff;font-size:22px;font-weight:900;box-shadow:0 6px 0 #9c2b28;animation:bob 1.6s ease-in-out infinite;min-height:60px}
 @keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
-/* story */
-#story{position:fixed;inset:0;z-index:55;background:#f7ecd2;overflow:hidden}
-#storyImg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform 6s ease,object-position 6s ease}
-#storyBox{position:absolute;left:12px;right:12px;bottom:calc(18px + env(safe-area-inset-bottom));background:rgba(255,250,244,.95);border:3px solid #d8b98a;border-radius:20px;padding:16px;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+/* story（ゲート z60 より前に出す。絵は下部に動物たちがいる縦長キービジュアルなので、
+   場面ごとの transform で動物たちをテキスト箱より上に寄せて見せる） */
+#story{position:fixed;inset:0;z-index:65;background:#f7ecd2;overflow:hidden}
+#storyImg{position:absolute;inset:0;z-index:1;width:100%;height:100%;object-fit:cover;object-position:center 70%;transform-origin:50% 70%;transform:translateY(-41%) scale(1.05);transition:transform 6s ease}
+#storyFx{position:absolute;inset:0;z-index:2;pointer-events:none}
+#storyBox{position:absolute;z-index:3;left:12px;right:12px;bottom:calc(18px + env(safe-area-inset-bottom));background:rgba(255,250,244,.95);border:3px solid #d8b98a;border-radius:20px;padding:16px;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+.upBerry{display:inline-block;transform:rotate(30deg)}
 #storyText{font-size:17px;line-height:1.75;font-weight:700;min-height:88px;white-space:pre-line}
 #storyBtns{display:flex;gap:8px;margin-top:10px}
 #storyNext{flex:1;padding:13px;border-radius:999px;background:#d63c38;color:#fff;font-size:18px;font-weight:900;min-height:52px}
@@ -161,7 +164,7 @@ input.code{font-size:26px;letter-spacing:.35em;font-weight:900}
 </head>
 <body>
 <div id="gate">
-  <h1>🍓 ストロベリー<br>オークション 🍓</h1>
+  <h1><span class="upBerry">🍓</span> ストロベリー<br>オークション <span class="upBerry">🍓</span></h1>
   <img id="gateKv" src="" alt="農作業の格好をした動物たちとニジイモムシ">
   <p>虫をかくして出品！<br>買うか、チェックか——ドキドキの朝市</p>
   <button id="gateBtn">タップして入場</button>
@@ -183,7 +186,7 @@ input.code{font-size:26px;letter-spacing:.35em;font-weight:900}
   <div class="bunting"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
 
   <section id="home">
-    <h1 class="title">🍓ストロベリー<br>オークション🍓</h1>
+    <h1 class="title"><span class="upBerry">🍓</span>ストロベリー<br>オークション<span class="upBerry">🍓</span></h1>
     <div class="subtitle">かくした虫を見破れるか？ 朝市のブラフ対戦</div>
     <img class="kv" id="homeKv" src="" alt="農作業の格好をした動物たちとニジイモムシ">
     <div class="panel">
@@ -747,7 +750,7 @@ function toggleSound(){soundOn=!soundOn;store.set('sa_sound',soundOn);setSoundBt
 
 /* ---------- card art ---------- */
 /* カード絵柄。座標は viewBox 100x140（カード幅=100）。
-   イチゴ: 🍓絵文字そのもの（中心x=50、実はおおよそ幅67・上端y≈39・先端y≈111）。
+   イチゴ: 🍓絵文字を30°回して縦向きに（中心(50,75)、実はおおよそx20〜80・y36〜114）。
    虫: 頭の半径10.23、頭中心・体の向き・顔の向きは v3/v4 の固定座標そのまま
    （上=ヘタの後ろ／左右=中央やや上／下=先端の下／TWINS=常に上辺・ヘタの後ろに2匹）。
    虫を先に描きイチゴで体を覆うので、顔だけのぞく見た目になる。 */
@@ -770,9 +773,10 @@ function wormSVG(hx,hy,angleDeg,faceUpDeg){
  return s+`<polyline points="${mouth}" fill="none" stroke="${ART_BROWN}" stroke-width="1.13" stroke-linecap="round" stroke-linejoin="round"/></g>`;
 }
 /* イチゴは🍓絵文字そのものを使う（全カード共通）。
-   虫の固定座標に合うよう、実がカード中央（x≈17〜83・y≈39〜111）に来る大きさ・位置。 */
+   🍓はヘタが左上・先端が右下の斜め向きなので、実の中心（50,75）を軸に
+   時計回り30°回して縦向きに立てる。虫の大きさ・位置は固定座標のまま。 */
 function berryArtSVG(){
- return '<text x="50" y="111" text-anchor="middle" font-size="78" '
+ return '<text x="50" y="111" text-anchor="middle" font-size="78" transform="rotate(30 50 75)" '
   +'font-family="\"Apple Color Emoji\",\"Segoe UI Emoji\",\"Noto Color Emoji\",sans-serif">🍓</text>';
 }
 /* 虫1匹の固定配置（頭中心・体の角度・顔の上方向） */
@@ -843,20 +847,23 @@ function bugLabel(c){
 }
 
 /* ---------- story ---------- */
+/* キービジュアルは上半分が余白で、台と動物たちは下部（y55〜100%）にいる。
+   transform-origin:50% 70% を軸に、場面の見せたい所が画面上部（テキスト箱より上）に
+   来るよう translate+scale する（以前は中心軸で拡大したため動物たちが箱の裏に隠れた）。 */
 const SCENES=[
- {t:'ここはイチゴ村。\n1つの畑で1日12粒しか採れない\n超高級イチゴが名産です🍓',pos:'50% 30%',scale:1.05,fx:''},
- {t:'ところが新種の害虫\n「ニジイモムシ」が大流行！\n毎朝、農家さん1軒につき\n2匹が必ず紛れ込んでいます…',pos:'58% 62%',scale:1.7,fx:'cater'},
- {t:'そこで村民会議の決定で、\n毎朝「イチゴオークション」を開催！\n虫をかくして出品し、\n順番に買うか、チェックかで勝負します。',pos:'30% 40%',scale:1.45,fx:''},
- {t:'ニジイモムシは7匹集まると\nニジイロチョウに羽化します🦋\n他の農家より1粒でも多く\n良いイチゴを手に入れよう！',pos:'50% 12%',scale:1.5,fx:'bfly'}
+ {t:'ここはイチゴ村。\n1つの畑で1日12粒しか採れない\n超高級イチゴが名産です🍓',tf:'translateY(-41%) scale(1.05)',fx:''},
+ {t:'ところが新種の害虫\n「ニジイモムシ」が大流行！\n毎朝、農家さん1軒につき\n2匹が必ず紛れ込んでいます…',tf:'translate(-23%,-22%) scale(1.55)',fx:'cater'},
+ {t:'そこで村民会議の決定で、\n毎朝「イチゴオークション」を開催！\n虫をかくして出品し、\n順番に買うか、チェックかで勝負します。',tf:'translate(11%,-47%) scale(1.3)',fx:''},
+ {t:'ニジイモムシは7匹集まると\nニジイロチョウに羽化します🦋\n他の農家より1粒でも多く\n良いイチゴを手に入れよう！',tf:'translateY(-21%) scale(1.35)',fx:'bfly'}
 ];
 let sceneIdx=0,storyDone=null;
 function showStory(done){sceneIdx=0;storyDone=done;$('story').classList.remove('hidden');renderScene()}
 function renderScene(){const s=SCENES[sceneIdx];const img=$('storyImg');
- img.style.objectPosition=s.pos;img.style.transform=`scale(${s.scale})`;
+ img.style.transform=s.tf;
  $('storyText').textContent=s.t;
  $('storyNext').textContent=sceneIdx===SCENES.length-1?'オークションへ！🔔':'つぎへ ▶';
- $('storyFx').innerHTML=s.fx==='cater'?`<div class="cater" style="right:8%;top:34%">${caterSVG(1)}</div>`
-   :s.fx==='bfly'?`<div class="bfly" style="left:12%;top:16%">${butterflySVG()}</div>`:'';
+ $('storyFx').innerHTML=s.fx==='cater'?`<div class="cater" style="right:10%;top:22%">${caterSVG(1)}</div>`
+   :s.fx==='bfly'?`<div class="bfly" style="left:10%;top:12%">${butterflySVG()}</div>`:'';
 }
 function endStory(){$('story').classList.add('hidden');const d=storyDone;storyDone=null;if(d)d()}
 
