@@ -124,7 +124,30 @@ input.code{font-size:26px;letter-spacing:.35em;font-weight:900}
 .rank .sc{margin-left:auto;font-size:24px;font-weight:900;color:#c73e36}
 .pop{animation:pop .45s ease}
 @keyframes pop{0%{transform:scale(.7)}60%{transform:scale(1.08)}100%{transform:scale(1)}}
-.sparkle{position:fixed;pointer-events:none;font-size:22px;z-index:80;animation:fall 2.6s ease-in forwards}
+/* 羽化エフェクト */
+#emergeFx{position:fixed;inset:0;z-index:90;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle at 50% 42%,rgba(255,248,214,.88),rgba(247,236,210,.72) 55%,rgba(74,52,40,.38));cursor:pointer;animation:emergeIn .35s ease both}
+@keyframes emergeIn{from{opacity:0}to{opacity:1}}
+.emergeCard{position:relative;text-align:center;padding:10px 14px;max-width:94vw}
+.emergeGlow{position:absolute;left:50%;top:46%;width:min(86vw,380px);height:min(86vw,380px);margin:calc(min(86vw,380px)/-2) 0 0 calc(min(86vw,380px)/-2);border-radius:50%;background:conic-gradient(#ff6b6b,#ffa94d,#ffd43b,#69db7c,#4dabf7,#9775fa,#ff6b6b);filter:blur(34px);opacity:.5;animation:emergeSpin 7s linear infinite;pointer-events:none}
+@keyframes emergeSpin{to{transform:rotate(360deg)}}
+.emergeCats{position:relative;display:flex;justify-content:center;gap:2px;margin-bottom:2px}
+.emergeCat{width:min(11vw,52px);animation:catGather .85s cubic-bezier(.2,1.4,.4,1) both}
+@keyframes catGather{0%{transform:translateY(70px) scale(.5) rotate(-14deg);opacity:0}60%{opacity:1}100%{transform:translateY(0) scale(1) rotate(0);opacity:1}}
+.emergeBflies{position:relative;display:flex;justify-content:center;align-items:center;gap:6px}
+.emergeBfly{animation:bflyBirth 1.15s cubic-bezier(.2,1.5,.35,1) .95s both;filter:drop-shadow(0 10px 16px rgba(74,52,40,.3))}
+@keyframes bflyBirth{0%{transform:scale(.08) rotate(-16deg);opacity:0;filter:brightness(3.2) drop-shadow(0 0 26px #fff)}55%{transform:scale(1.16) rotate(5deg);opacity:1}100%{transform:scale(1) rotate(0);opacity:1}}
+.emergeBfly .wingL,.emergeBfly .wingR{transform-box:view-box}
+.emergeBfly .wingL{transform-origin:50px 42px;animation:flapL .36s ease-in-out 1.55s infinite alternate}
+.emergeBfly .wingR{transform-origin:50px 42px;animation:flapR .36s ease-in-out 1.55s infinite alternate}
+@keyframes flapL{from{transform:scaleX(1)}to{transform:scaleX(.55)}}
+@keyframes flapR{from{transform:scaleX(1)}to{transform:scaleX(.55)}}
+.emergeBflyWrap{animation:bflyFloat 2.6s ease-in-out 2.1s infinite}
+@keyframes bflyFloat{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-14px) rotate(2deg)}}
+.emergeTitle{position:relative;font-size:clamp(25px,7.6vw,40px);font-weight:900;color:#c73e36;line-height:1.3;text-shadow:2.5px 2.5px 0 #fff,-1.5px -1.5px 0 #fff,0 5px 14px rgba(74,52,40,.25);animation:pop .55s cubic-bezier(.2,1.6,.4,1) 1.25s both}
+.emergeSub{position:relative;font-size:clamp(16px,4.8vw,21px);font-weight:900;color:#7a4a21;margin-top:4px;text-shadow:1.5px 1.5px 0 #fff;animation:pop .55s cubic-bezier(.2,1.6,.4,1) 1.45s both}
+.emergeHint{position:relative;font-size:12px;font-weight:700;color:#96805f;margin-top:10px;animation:pop .5s ease 2s both}
+@media (prefers-reduced-motion:reduce){.emergeCat,.emergeBfly,.emergeTitle,.emergeSub,.emergeGlow,.emergeBfly .wingL,.emergeBfly .wingR,.emergeBflyWrap{animation-duration:.01s!important;animation-delay:0s!important}}
+.sparkle{position:fixed;pointer-events:none;font-size:22px;z-index:95;animation:fall 2.6s ease-in forwards}
 @keyframes fall{to{transform:translateY(105dvh) rotate(340deg);opacity:.9}}
 #lobbyCode{font-size:52px;font-weight:900;letter-spacing:.25em;text-align:center;color:#c73e36;line-height:1.2}
 .lobbyPlayer{display:flex;align-items:center;gap:8px;background:#fff;border:3px solid #e6d3ae;border-radius:14px;padding:10px 12px;margin:7px 0;font-weight:800;font-size:16px}
@@ -624,8 +647,36 @@ const store={get(k,d){try{const v=localStorage.getItem(k);return v===null?d:JSON
 
 /* ---------- audio ---------- */
 let AC=null,soundOn=store.get('sa_sound',true),bgmTimer=null,bgmStep=0,bgmTrack=null,gatePassed=false;
-function audio(){if(!AC){try{AC=new(window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(AC&&AC.state==='suspended')AC.resume();return AC}
+function audio(){if(!AC){try{AC=new(window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(AC&&AC.state!=='running')AC.resume();return AC}
 function tone(f,t0,dur,type,vol){if(!soundOn||!audio())return;const o=AC.createOscillator(),g=AC.createGain();o.type=type||'sine';o.frequency.value=f;g.gain.setValueAtTime(0,AC.currentTime+t0);g.gain.linearRampToValueAtTime(vol||.16,AC.currentTime+t0+.015);g.gain.exponentialRampToValueAtTime(.0001,AC.currentTime+t0+dur);o.connect(g).connect(AC.destination);o.start(AC.currentTime+t0);o.stop(AC.currentTime+t0+dur+.05)}
+/* カントリー楽器（合成音）: バンジョーの弾き音・フィドル・ベース・ブラシ */
+let noiseBuf=null;
+function pluck(f,t0,vol){if(!soundOn||!audio())return;const t=AC.currentTime+t0;
+ [[f,'triangle',1],[f*2,'square',.32],[f*3,'sine',.16]].forEach(([fr,ty,v])=>{
+  const o=AC.createOscillator(),g=AC.createGain();o.type=ty;
+  o.frequency.setValueAtTime(fr*1.005,t);o.frequency.exponentialRampToValueAtTime(fr,t+.035);
+  g.gain.setValueAtTime(vol*v,t);g.gain.exponentialRampToValueAtTime(.0001,t+.3);
+  o.connect(g).connect(AC.destination);o.start(t);o.stop(t+.32)})}
+function fiddle(f,t0,dur,vol){if(!soundOn||!audio())return;const t=AC.currentTime+t0;
+ const o=AC.createOscillator(),g=AC.createGain(),fl=AC.createBiquadFilter();
+ o.type='sawtooth';o.frequency.value=f;fl.type='lowpass';fl.frequency.value=2100;fl.Q.value=.6;
+ const lfo=AC.createOscillator(),lg=AC.createGain();lfo.frequency.value=5.6;lg.gain.value=f*.005;
+ lfo.connect(lg).connect(o.frequency);
+ g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.05);
+ g.gain.setValueAtTime(vol,t+Math.max(.06,dur-.07));g.gain.exponentialRampToValueAtTime(.0001,t+dur);
+ o.connect(fl).connect(g).connect(AC.destination);o.start(t);o.stop(t+dur+.02);lfo.start(t+.12);lfo.stop(t+dur+.02)}
+function bassNote(f,t0,vol){if(!soundOn||!audio())return;const t=AC.currentTime+t0;
+ [[f,'sine',1],[f*2,'triangle',.4]].forEach(([fr,ty,v])=>{
+  const o=AC.createOscillator(),g=AC.createGain();o.type=ty;o.frequency.value=fr;
+  g.gain.setValueAtTime(vol*v,t);g.gain.exponentialRampToValueAtTime(.0001,t+.42);
+  o.connect(g).connect(AC.destination);o.start(t);o.stop(t+.45)})}
+function brush(t0,vol){if(!soundOn||!audio())return;const t=AC.currentTime+t0;
+ if(!noiseBuf){noiseBuf=AC.createBuffer(1,AC.sampleRate*.12,AC.sampleRate);
+  const d=noiseBuf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*(1-i/d.length)}
+ const src=AC.createBufferSource();src.buffer=noiseBuf;
+ const fl=AC.createBiquadFilter();fl.type='highpass';fl.frequency.value=5200;
+ const g=AC.createGain();g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.0001,t+.1);
+ src.connect(fl).connect(g).connect(AC.destination);src.start(t)}
 const SE={
  tap:()=>tone(880,0,.09,'triangle',.12),
  pick:()=>{tone(660,0,.1,'triangle',.14);tone(990,.07,.12,'triangle',.14)},
@@ -635,21 +686,41 @@ const SE={
  check:()=>{tone(523,0,.14,'triangle',.15);tone(659,.12,.14,'triangle',.15);tone(784,.24,.2,'triangle',.15)},
  good:()=>{[784,988,1175,1568].forEach((f,i)=>tone(f,i*.11,.3,'triangle',.16))},
  bad:()=>{tone(392,0,.25,'sawtooth',.05);tone(330,.18,.35,'sawtooth',.05)},
- butterfly:()=>{[1047,1319,1568,2093,2637].forEach((f,i)=>tone(f,i*.13,.55,'sine',.13))},
+ butterfly:()=>{const d=.95;[523,659,784,1047,1319,1568].forEach((f,i)=>pluck(f,d+i*.11,.075));
+   [1047,1319,1568,2093].forEach((f,i)=>tone(f,d+.55+i*.14,.8,'sine',.11));
+   [784,988,1175,1568].forEach(f=>tone(f,d+1.25,1.1,'triangle',.07));
+   tone(2637,d+1.25,1.2,'sine',.08)},
  fanfare:()=>{[523,659,784,1047,784,1047].forEach((f,i)=>tone(f,i*.16,.4,'triangle',.17))}
 };
+/* カントリーBGM: Gメジャー、ブンチャッ（ベース＋コード）＋バンジョーロール＋フィドル旋律。8小節ループ */
+const CHORDS={
+ G:{bass:[98,146.83],tones:[196,246.94,293.66,392]},
+ C:{bass:[130.81,196],tones:[261.63,329.63,392,523.25]},
+ D:{bass:[146.83,220],tones:[293.66,369.99,440,587.33]}};
 const TRACKS={
- home:{tempo:340,melody:[659,784,880,784,659,587,523,587,659,659,587,587,523,0,587,0,659,784,880,1047,880,784,659,587,523,587,659,587,523,0,0,0],bass:[262,220,175,196]},
- game:{tempo:255,melody:[523,587,659,784,880,784,659,587,523,587,659,587,440,523,587,0,523,587,659,784,1047,880,784,659,587,659,587,523,0,0,440,0],bass:[262,220,175,196]}
-};
+ home:{step:215,rollVol:.017,brush:false,prog:['G','C','G','D','G','C','D','G'],
+  melody:{0:587.33,4:493.88,8:523.25,12:659.25,16:587.33,20:493.88,24:440,28:369.99,
+          32:392,36:493.88,40:523.25,44:587.33,48:659.25,52:587.33,56:493.88,60:392}},
+ game:{step:178,rollVol:.023,brush:true,prog:['G','G','C','G','C','G','D','G'],
+  melody:{0:587.33,2:493.88,4:392,6:493.88,8:587.33,10:659.25,12:587.33,14:493.88,
+          16:523.25,18:659.25,20:783.99,22:659.25,24:587.33,26:493.88,28:392,30:493.88,
+          32:523.25,34:587.33,36:659.25,38:523.25,40:587.33,42:493.88,44:440,46:493.88,
+          48:440,50:369.99,52:440,54:587.33,56:783.99,58:659.25,60:587.33,62:493.88}}};
+const BANJO_ROLL=[3,2,1,2,3,2,1,0];
 function startBGM(track){
  stopBGM();bgmTrack=track||bgmTrack||'home';
+ if(bgmTrack==='game')lastEmergeKey=null;
  if(!soundOn||!gatePassed)return;
+ if(G&&G.phase==='result')return;
  const t=TRACKS[bgmTrack];bgmStep=0;
- bgmTimer=setInterval(()=>{if(!soundOn)return;const f=t.melody[bgmStep%t.melody.length];
-   if(f)tone(f,0,.34,'triangle',.055);
-   if(bgmStep%4===0)tone(t.bass[Math.floor(bgmStep/4)%4],0,.7,'sine',.05);
-   bgmStep++},t.tempo);
+ const tick=()=>{if(!soundOn)return;
+  const st=bgmStep%64,bar=(st/8)|0,inBar=st%8,ch=CHORDS[t.prog[bar]];
+  if(inBar%2===0)bassNote(ch.bass[(inBar/2)%2],0,.105);
+  else{ch.tones.slice(1,4).forEach((f,i)=>pluck(f,i*.014,.026));if(t.brush)brush(0,.013)}
+  pluck(ch.tones[BANJO_ROLL[inBar]]*2,0,t.rollVol);
+  const m=t.melody[st];if(m)fiddle(m,0,t.step/1000*1.9,.042);
+  bgmStep++};
+ tick();bgmTimer=setInterval(tick,t.step);
 }
 function stopBGM(){if(bgmTimer){clearInterval(bgmTimer);bgmTimer=null}}
 function setSoundBtns(){const t=soundOn?'🔊':'🔇';if(HAS_DOM){$('soundBtn').textContent=t;$('soundBtnHome').textContent=t}}
@@ -668,9 +739,10 @@ function caterSVG(n){const cols=['#ff6b6b','#ffa94d','#ffd43b','#69db7c','#4dabf
  for(let i=0;i<seg;i++)s+=`<circle cx="${16+i*11}" cy="${20-(i%2)*3}" r="9" fill="${cols[i%6]}" stroke="#fff" stroke-width="1.6"/>`;
  return `<svg viewBox="0 0 92 40" width="100%">${s}<circle cx="${13+seg*11}" cy="16" r="10" fill="#fff3d6" stroke="#e8c98a" stroke-width="1.6"/><circle cx="${10+seg*11}" cy="14" r="1.8" fill="#333"/><circle cx="${17+seg*11}" cy="14" r="1.8" fill="#333"/><path d="M${10+seg*11} 20 Q${13.5+seg*11} 23 ${17+seg*11} 20" stroke="#333" fill="none" stroke-width="1.6" stroke-linecap="round"/></svg>`}
 function butterflySVG(){return `<svg viewBox="0 0 100 80" width="100%">
-<ellipse cx="28" cy="26" rx="24" ry="17" fill="#ff9db4" transform="rotate(-24 28 26)"/><ellipse cx="72" cy="26" rx="24" ry="17" fill="#9db8d2" transform="rotate(24 72 26)"/>
-<ellipse cx="32" cy="54" rx="18" ry="13" fill="#ffd43b" transform="rotate(20 32 54)"/><ellipse cx="68" cy="54" rx="18" ry="13" fill="#d0bfff" transform="rotate(-20 68 54)"/>
+<g class="wingL"><ellipse cx="28" cy="26" rx="24" ry="17" fill="#ff9db4" transform="rotate(-24 28 26)"/><ellipse cx="32" cy="54" rx="18" ry="13" fill="#ffd43b" transform="rotate(20 32 54)"/><circle cx="24" cy="24" r="5" fill="#fff" opacity=".65"/></g>
+<g class="wingR"><ellipse cx="72" cy="26" rx="24" ry="17" fill="#9db8d2" transform="rotate(24 72 26)"/><ellipse cx="68" cy="54" rx="18" ry="13" fill="#d0bfff" transform="rotate(-20 68 54)"/><circle cx="76" cy="24" r="5" fill="#fff" opacity=".65"/></g>
 <ellipse cx="50" cy="42" rx="6" ry="24" fill="#5a4066"/><circle cx="50" cy="16" r="8" fill="#5a4066"/>
+<circle cx="47" cy="15" r="1.6" fill="#fff"/><circle cx="53" cy="15" r="1.6" fill="#fff"/>
 <path d="M46 10 Q38 0 32 2 M54 10 Q62 0 68 2" stroke="#5a4066" fill="none" stroke-width="2.4" stroke-linecap="round"/></svg>`}
 /* card: {type,edge} hide: dir|null|'none' reveal: かくした虫も見せる。
    かくれた辺は上のカードが物理的に覆うので葉っぱ等の目印は付けない。
@@ -1007,6 +1079,32 @@ function askTakeBug(cater,mine){
    $('leaveBugBtn').onclick=()=>{$('choiceModal').classList.add('hidden');SE.tap();res(false)};
  });
 }
+/* 7匹そろって羽化した時の演出（結果画面で1回だけ） */
+let lastEmergeKey=null;
+function showEmergeFx(names,key){
+ if(key&&key===lastEmergeKey)return;lastEmergeKey=key;
+ const old=$('emergeFx');if(old)old.remove();
+ const fx=document.createElement('div');fx.id='emergeFx';
+ fx.setAttribute('role','button');fx.setAttribute('aria-label','羽化の演出をとじる');
+ const bw=names.length>1?'min(38vw,190px)':'min(62vw,300px)';
+ fx.innerHTML=`<div class="emergeCard"><div class="emergeGlow"></div>
+  <div class="emergeCats">${Array.from({length:7},(_,i)=>`<div class="emergeCat" style="animation-delay:${i*.09}s">${caterSVG(1)}</div>`).join('')}</div>
+  <div class="emergeBflies">${names.map(()=>`<div class="emergeBflyWrap"><div class="emergeBfly" style="width:${bw}">${butterflySVG()}</div></div>`).join('')}</div>
+  <div class="emergeTitle">7匹そろった！<br>ニジイロチョウに羽化🦋</div>
+  <div class="emergeSub">${names.map(esc).join('・')}の虫つきが<br>ぜんぶ良いイチゴになった！🍓</div>
+  <div class="emergeHint">タップでとじる</div></div>`;
+ document.body.appendChild(fx);
+ SE.butterfly();
+ for(let i=0;i<30;i++){
+   const sp=document.createElement('div');sp.className='sparkle';
+   sp.textContent=['✨','🌈','🦋','🍓','🌸'][i%5];
+   sp.style.left=Math.random()*96+'vw';sp.style.top='-40px';
+   sp.style.animationDelay=(.9+Math.random()*1.6)+'s';
+   document.body.appendChild(sp);setTimeout(()=>sp.remove(),5600);
+ }
+ const close=()=>{fx.remove()};
+ fx.onclick=close;setTimeout(close,4200);
+}
 function showResult(){
  stopBGM();SE.fanfare();saveCpuGame();
  showSection('result');
@@ -1024,7 +1122,10 @@ function showResult(){
  document.querySelectorAll('#ranks [data-bug-seat]').forEach(el=>el.onclick=()=>openBugEdges(+el.dataset.bugSeat));
  $('againBtn').textContent=G.mode==='online'?(isHost()?'🔁 もう一度あそぶ（部屋主）':'🔁 部屋主の再戦を待っています…'):'🔁 もう一度あそぶ';
  $('againBtn').disabled=G.mode==='online'&&!isHost();
- if(ranked.some(r=>bugsOf(r.p.acquired)===7))SE.butterfly();
+ const emerged=ranked.filter(r=>bugsOf(r.p.acquired)===7);
+ if(emerged.length)showEmergeFx(
+   emerged.map(r=>r.p.name+(r.i===ME?'（あなた）':'')),
+   ranked.map(r=>r.p.name+':'+r.score+':'+bugsOf(r.p.acquired)).join('|'));
  for(let i=0;i<26;i++){
    const s=document.createElement('div');s.className='sparkle';
    s.textContent=['🍓','🦋','✨','🌸'][i%4];
