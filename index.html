@@ -90,7 +90,7 @@ input.code{font-size:26px;letter-spacing:.35em;font-weight:900}
 .card .bug{position:absolute;width:82%;z-index:7;filter:drop-shadow(0 2px 3px rgba(0,0,0,.45));pointer-events:none}
 .card .bug.top{top:-12.8%;left:9%}.card .bug.bottom{bottom:-12.8%;left:9%}
 .card .bug.left{left:-41%;top:37.2%;transform:rotate(90deg)}.card .bug.right{right:-41%;top:37.2%;transform:rotate(-90deg)}
-.card .twins{position:absolute;top:3px;right:3px;z-index:6;background:#7b4bb7;color:#fff;font-size:9.5px;font-weight:900;padding:2px 5px;border-radius:99px}
+.card svg.twinsArt{position:absolute;inset:0;width:100%;height:100%;overflow:visible;z-index:6;pointer-events:none;filter:drop-shadow(0 2px 3px rgba(74,52,40,.25))}
 #hand{display:flex;flex-wrap:wrap;gap:7px;justify-content:center;margin:8px 0}
 #hand .card{width:64px;height:90px;flex:none}
 #hand .card.picked{outline:4px solid #d63c38;outline-offset:1px;transform:translateY(-7px)}
@@ -554,22 +554,38 @@ function stackLayout(hide){
    かくす辺は0、他の辺は十分見えることが配置の条件。 */
 const BUG_BOX={top:[.09,-.18,.91,.18],bottom:[.09,1.22,.91,1.58],
  left:[-.18,.29,.18,1.11],right:[.82,.29,1.18,1.11]};
+/* TWINSイモムシペアの外接矩形（カード幅単位・twinsSVG の配置と一致）。
+   かくした辺と一致すれば絵自体を描かない＝両匹とも0%（完全にかくれる）。
+   一致しない置き方では、ペアかTWINS文字のどちらかが十分見えることを検証する。 */
+const TWINS_BOX={top:[.11,.28,.89,.58],bottom:[.11,.98,.89,1.30],
+ left:[-.07,.32,.19,1.14],right:[.81,.32,1.07,1.14]};
+const TWINS_TEXT_BOX=[.22,.04,.78,.20];
+function boxVisibility(pos,layer,b){
+ const n=24;let vis=0;
+ for(let i=0;i<n;i++)for(let j=0;j<n;j++){
+   const x=pos[layer].x+b[0]+(i+.5)/n*(b[2]-b[0]);
+   const y=pos[layer].y+b[1]+(j+.5)/n*(b[3]-b[1]);
+   let covered=false;
+   for(let a=layer+1;a<3;a++)
+     if(x>=pos[a].x&&x<=pos[a].x+1&&y>=pos[a].y&&y<=pos[a].y+1.4)covered=true;
+   if(!covered)vis++;
+ }
+ return vis/(n*n);
+}
 function stackBugVisibility(hide){
  const {pos}=stackLayout(hide);
  return [0,1].map(layer=>{
    const out={};
-   DIRS.forEach(e=>{
-     const b=BUG_BOX[e],n=24;let vis=0;
-     for(let i=0;i<n;i++)for(let j=0;j<n;j++){
-       const x=pos[layer].x+b[0]+(i+.5)/n*(b[2]-b[0]);
-       const y=pos[layer].y+b[1]+(j+.5)/n*(b[3]-b[1]);
-       let covered=false;
-       for(let a=layer+1;a<3;a++)
-         if(x>=pos[a].x&&x<=pos[a].x+1&&y>=pos[a].y&&y<=pos[a].y+1.4)covered=true;
-       if(!covered)vis++;
-     }
-     out[e]=vis/(n*n);
-   });
+   DIRS.forEach(e=>{out[e]=boxVisibility(pos,layer,BUG_BOX[e])});
+   return out;
+ });
+}
+function stackTwinsVisibility(hide){
+ const {pos}=stackLayout(hide);
+ return [0,1].map(layer=>{
+   const out={};
+   DIRS.forEach(e=>{out[e]=Math.max(boxVisibility(pos,layer,TWINS_BOX[e]),
+     boxVisibility(pos,layer,TWINS_TEXT_BOX))});
    return out;
  });
 }
@@ -729,12 +745,41 @@ function toggleSound(){soundOn=!soundOn;store.set('sa_sound',soundOn);setSoundBt
  if(soundOn){audio();if(gatePassed&&!(G&&G.phase==='result'))startBGM()}else stopBGM()}
 
 /* ---------- card art ---------- */
-function berrySVG(){return `<svg class="berry" viewBox="0 0 100 110" aria-label="いちご">
-<path d="M50 102 C40 98 20 74 15 50 C12 33 24 22 50 22 C76 22 88 33 85 50 C80 74 60 98 50 102Z" fill="#e0524d" stroke="#4a3428" stroke-width="3" stroke-linejoin="round"/>
+function berryInner(stem){return `<path d="M50 102 C40 98 20 74 15 50 C12 33 24 22 50 22 C76 22 88 33 85 50 C80 74 60 98 50 102Z" fill="#e0524d" stroke="#4a3428" stroke-width="3" stroke-linejoin="round"/>
 ${[[28,40],[42,36],[58,36],[72,40],[24,56],[38,54],[54,54],[70,56],[34,72],[50,72],[64,70],[42,84],[58,84]].map(([x,y])=>`<ellipse cx="${x}" cy="${y}" rx="2.4" ry="3.6" fill="#fff0c8"/>`).join('')}
 <path d="M50 28 L24 12 L34 28 L18 24 L34 36 L50 30 L66 36 L82 24 L66 28 L76 12 Z" fill="#6ea05a" stroke="#4a3428" stroke-width="2.5" stroke-linejoin="round"/>
-<path d="M50 24 C50 16 54 10 60 6" fill="none" stroke="#4c7a3f" stroke-width="4" stroke-linecap="round"/>
+${stem===false?'':'<path d="M50 24 C50 16 54 10 60 6" fill="none" stroke="#4c7a3f" stroke-width="4" stroke-linecap="round"/>'}`}
+function berrySVG(){return `<svg class="berry" viewBox="0 0 100 110" aria-label="いちご">
+${berryInner()}
 </svg>`}
+/* TWINSカード（参考画像の構図）: TWINS文字の下、大きな🍓のヘタの後ろから
+   虹色イモムシ2匹が左右に顔を出す（赤い顔・目・ギザギザ口・虹色の体）。
+   2匹とも同じ辺にいるので、ペア全体をその辺側へ寄せて描く
+   （上辺=ヘタの後ろで参考画像どおり／下辺=先端の下／左右辺=実の横から）。
+   かくした辺と一致するときは cardHTML がこの絵自体を描かないので、
+   良いカードと完全に同じ見た目になる（両方とも隠れる）。 */
+function twinsCater(side,arc){ /* side:-1左/+1右 arc:体の反り方向(上辺+1/下辺-1) */
+ const segs=[[9,3,8,'#57b368'],[17,7,7.5,'#ffd43b'],[25,11,7,'#4dabf7'],[32,14,6.5,'#9775fa']];
+ const hx=side*10;
+ return segs.map(([dx,dy,r,c])=>`<circle cx="${hx+side*dx}" cy="${arc*dy}" r="${r}" fill="${c}" stroke="#4a3428" stroke-width="2.2"/>`).join('')
+  +`<g class="twinsFace"><circle cx="${hx}" cy="0" r="9" fill="#ef5b45" stroke="#4a3428" stroke-width="2.2"/>`
+  +`<circle cx="${hx-3.2}" cy="-2" r="2.7" fill="#fff"/><circle cx="${hx+3.2}" cy="-2" r="2.7" fill="#fff"/>`
+  +`<circle cx="${hx-3.2+side*.7}" cy="-2" r="1.35" fill="#26201d"/><circle cx="${hx+3.2+side*.7}" cy="-2" r="1.35" fill="#26201d"/>`
+  +`<path d="M${hx-5} 3.8 L${hx-2.5} 1.6 L${hx} 3.8 L${hx+2.5} 1.6 L${hx+5} 3.8" fill="none" stroke="#26201d" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></g>`;
+}
+function twinsSVG(edge){
+ const P={ /* pair:イモムシペアの配置 / berry:大きな🍓の配置（viewBox 100x140） */
+  top:   {pair:'translate(50 37)',                    arc:1,  berry:'translate(7.5 25) scale(.85)', stem:false},
+  bottom:{pair:'translate(50 121)',                   arc:-1, berry:'translate(7.5 15) scale(.85)'},
+  left:  {pair:'translate(2 73) rotate(-90) scale(.82)', arc:1, berry:'translate(15.5 33) scale(.85)'},
+  right: {pair:'translate(98 73) rotate(90) scale(.82)', arc:1, berry:'translate(-.5 33) scale(.85)'}
+ }[edge]||{pair:'translate(50 37)',arc:1,berry:'translate(7.5 25) scale(.85)',stem:false};
+ return `<svg class="twinsArt" viewBox="0 0 100 140" aria-label="TWINS 虫2匹">
+<g transform="${P.pair}">${twinsCater(-1,P.arc)}${twinsCater(1,P.arc)}</g>
+<g transform="${P.berry}">${berryInner(P.stem)}</g>
+<text x="50" y="17" text-anchor="middle" font-size="16" font-weight="900" letter-spacing="1" fill="#26201d">TWINS</text>
+</svg>`;
+}
 function caterSVG(n){const cols=['#ff6b6b','#ffa94d','#ffd43b','#69db7c','#4dabf7','#9775fa'];
  let s='';const seg=n===2?6:4;
  for(let i=0;i<seg;i++)s+=`<circle cx="${15+i*14}" cy="${21-(i%2)*4}" r="12.5" fill="${cols[i%6]}" stroke="#4a3428" stroke-width="3"/>`;
@@ -753,9 +798,9 @@ function cardHTML(card,hide,reveal){
  const isBug=card.type!=='good';
  const hidden=hide&&hide!=='none';
  const showBug=isBug&&(reveal||!hidden||hide!==card.edge);
+ if(card.type==='twins'&&showBug)return `<div class="card">${twinsSVG(card.edge)}</div>`;
  return `<div class="card">${berrySVG()}
- ${card.type==='twins'&&showBug?'<span class="twins">TWINS</span>':''}
- ${showBug?`<span class="bug ${card.edge}">${caterSVG(card.type==='twins'?2:1)}</span>`:''}
+ ${showBug?`<span class="bug ${card.edge}">${caterSVG(1)}</span>`:''}
  </div>`;
 }
 /* 3枚パックを実際の重なりで描く（出品プレビュー・場・CPU・オンライン共通）。
@@ -1511,7 +1556,7 @@ if(HAS_DOM){
 if(typeof module!=='undefined'&&module.exports){
  module.exports={buildDeck,newGameState,legalMoves,applyExhibit,applyAction,resolveStep,
    scoreOf,bugsOf,bugCardsOf,goodOf,exposedBugs,cpuExhibitChoice,cpuActionChoice,buyPrice,
-   writeState,fetchRoom,isRoomExpired,cardHTML,stackLayout,stackBugVisibility,stackHTML,
+   writeState,fetchRoom,isRoomExpired,cardHTML,twinsSVG,stackLayout,stackBugVisibility,stackTwinsVisibility,stackHTML,
    _setRoom:(code,token,id)=>{roomCode=code;roomToken=token;if(id)myId=id},
    _getG:()=>G};
 }
