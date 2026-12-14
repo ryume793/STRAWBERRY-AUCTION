@@ -78,25 +78,22 @@ input.code{font-size:26px;letter-spacing:.35em;font-weight:900}
 .pack .seller{font-weight:900;font-size:14.5px;margin-bottom:4px}
 .pack .claim{font-size:13px;font-weight:900;min-height:20px;color:#4c7a3f}
 .pack .claim.check{color:#7b4bb7}
-.pack .waiting{font-size:26px;padding:57px 0 63px}
+.pack .waiting{font-size:26px;padding:76px 0 82px}
 /* 3枚パックは実際の重なりで表示する。--cw=カード幅、位置はカード幅単位（stackLayout） */
 .stack{position:relative;margin:2px auto 0;height:176px;display:flex;align-items:center;justify-content:center}
 .stack .stackIn{position:relative;flex:none;width:min(100%,calc(var(--stageH)*var(--bw)/var(--bh)));aspect-ratio:var(--bw)/var(--bh)}
 .stack .card{position:absolute;width:calc(100%/var(--bw));height:calc(140%/var(--bh));left:calc(var(--x)*100%/var(--bw));top:calc(var(--y)*100%/var(--bh));transition:left .35s ease,top .35s ease}
 .stack .layerTag{position:absolute;left:3px;bottom:3px;z-index:8;background:rgba(74,52,40,.78);color:#fff;font-size:10.5px;font-weight:900;padding:1px 6px;border-radius:99px;pointer-events:none}
-.card{background:#fffdf4;border:2.5px solid #d8b98a;border-radius:12px;position:relative;overflow:visible;box-shadow:0 3px 7px rgba(74,52,40,.16)}
-.card svg.berry{position:absolute;inset:6% 8%;width:84%;height:88%}
-/* 虫は辺の中央に半分はみ出して付く（この寸法が stackLayout の隠れ判定と一致する） */
-.card .bug{position:absolute;width:82%;z-index:7;filter:drop-shadow(0 2px 3px rgba(0,0,0,.45));pointer-events:none}
-.card .bug.top{top:-12.8%;left:9%}.card .bug.bottom{bottom:-12.8%;left:9%}
-.card .bug.left{left:-41%;top:37.2%;transform:rotate(90deg)}.card .bug.right{right:-41%;top:37.2%;transform:rotate(-90deg)}
-.card svg.twinsArt{position:absolute;inset:0;width:100%;height:100%;overflow:visible;z-index:6;pointer-events:none;filter:drop-shadow(0 2px 3px rgba(74,52,40,.25))}
+.card{background:#fff8e7;border:2px solid #4a3428;border-radius:10px;position:relative;overflow:visible;box-shadow:0 3px 7px rgba(74,52,40,.18)}
+/* カード絵柄は1枚のSVG（viewBox 100x140）。虫はイチゴの後ろから顔をのぞかせ、
+   大きさ・位置は提案v4-1の固定座標（BUG_BOX/TWINS_BOXと一致） */
+.card svg.cardArt{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
 #hand{display:flex;flex-wrap:wrap;gap:7px;justify-content:center;margin:8px 0}
 #hand .card{width:64px;height:90px;flex:none}
 #hand .card.picked{outline:4px solid #d63c38;outline-offset:1px;transform:translateY(-7px)}
 #hand .card.locked{opacity:.45}
 #preview{margin:4px 0 2px}
-#preview .stack{height:min(320px,58dvh)}
+#preview .stack{height:min(340px,62dvh)}
 #preview .stack .card{touch-action:none;cursor:grab}
 #preview .stack .card.dragging{transition:none;cursor:grabbing;filter:brightness(1.05)}
 #preview .stack .card .layerTag{background:#d63c38;font-size:12px;padding:2px 8px}
@@ -527,20 +524,23 @@ function exposedBugs(pack){
 const OPP_DIR={top:'bottom',bottom:'top',left:'right',right:'left'};
 function stackLayout(hide){
  const h0=hide&&hide[0]?hide[0]:'none',h1=hide&&hide[1]?hide[1]:'none';
- const base1={top:[0,.54],bottom:[0,-.54],left:[.44,0],right:[-.44,0]};
- const base0={top:[0,.62],bottom:[0,-.62],left:[.52,0],right:[-.52,0]};
+ /* ずらし量は虫の固定位置に合わせた浅い覆い（v3シミュレーションの約38%）:
+    上辺かくし=上38%だけ覆い、下辺かくし=下41%だけ覆うので、中央やや上に
+    上げた左右の虫は上下どちらをかくしても巻き込まれない。左右辺かくしは
+    横28%だけ覆い、上・下の虫の顔が残る。 */
+ const base={top:[0,.86],bottom:[0,-.82],left:[.72,0],right:[-.72,0]};
  let v1,v0;
- if(h1==='none')v1=[h0==='right'?-.50:.50,h0==='bottom'?-.74:.74];
- else v1=base1[h1];
+ if(h1==='none')v1=[h0==='right'?-.72:.72,h0==='bottom'?-.82:.86];
+ else v1=base[h1];
  if(h0==='none'){
-   if(h1==='none')v0=[.56,-.98];
-   else if(h1==='bottom')v0=[.56,-.84];
-   else if(h1==='right')v0=[-.56,.84];
-   else v0=[.56,.84];
+   if(h1==='none')v0=[.72,-.94];
+   else if(h1==='bottom')v0=[.72,-.82];
+   else if(h1==='right')v0=[-.72,.86];
+   else v0=[.72,.86];
  }else{
-   v0=base0[h0].slice();
-   const boost=(h1!=='none'&&OPP_DIR[h1]===h0)?(h0==='left'||h0==='right'?1.75:1.55)
-     :(h1!==h0?1.3:1);
+   v0=base[h0].slice();
+   /* 中と逆向きのときは大きくずらし、上カードにも他の辺の虫を隠させない */
+   const boost=(h1!=='none'&&OPP_DIR[h1]===h0)?2.05:1;
    v0=[v0[0]*boost,v0[1]*boost];
  }
  const top=[0,0],mid=v1,bot=[mid[0]+v0[0],mid[1]+v0[1]];
@@ -549,17 +549,17 @@ function stackLayout(hide){
  const pos=pts.map(q=>({x:q[0]-minX,y:q[1]-minY}));
  return {pos,bw:Math.max(...pos.map(q=>q.x))+1,bh:Math.max(...pos.map(q=>q.y))+1.4};
 }
-/* 虫グリフの外接矩形（カード幅単位・CSSの .bug 寸法と一致）。
+/* 虫の頭（顔）の外接矩形（カード幅単位・cardArtSVG の固定座標と一致）。
    各層・各辺について、上のカードに隠れず見えている割合を返す（検証用）。
-   かくす辺は0、他の辺は十分見えることが配置の条件。 */
-const BUG_BOX={top:[.09,-.18,.91,.18],bottom:[.09,1.22,.91,1.58],
- left:[-.18,.29,.18,1.11],right:[.82,.29,1.18,1.11]};
-/* TWINSイモムシペアの外接矩形（カード幅単位・twinsSVG の配置と一致）。
+   かくした辺の虫は描画自体されず、他の辺の頭はほぼ全部見えることが配置の条件。 */
+const BUG_BOX={top:[.299,.206,.503,.411],right:[.774,.587,.978,.791],
+ bottom:[.523,1.026,.727,1.230],left:[.022,.595,.226,.799]};
+/* TWINSイモムシペアの頭2つの外接矩形（カード幅単位・twinsSVG の配置と一致）。
    かくした辺と一致すれば絵自体を描かない＝両匹とも0%（完全にかくれる）。
    一致しない置き方では、ペアかTWINS文字のどちらかが十分見えることを検証する。 */
-const TWINS_BOX={top:[.11,.28,.89,.58],bottom:[.11,.98,.89,1.30],
- left:[-.07,.32,.19,1.14],right:[.81,.32,1.07,1.14]};
-const TWINS_TEXT_BOX=[.22,.04,.78,.20];
+const TWINS_BOX={top:[.305,.230,.695,.434],bottom:[.305,1.022,.695,1.226],
+ left:[.002,.534,.206,.922],right:[.794,.534,.998,.922]};
+const TWINS_TEXT_BOX=[.30,.02,.70,.11];
 function boxVisibility(pos,layer,b){
  const n=24;let vis=0;
  for(let i=0;i<n;i++)for(let j=0;j<n;j++){
@@ -745,45 +745,99 @@ function toggleSound(){soundOn=!soundOn;store.set('sa_sound',soundOn);setSoundBt
  if(soundOn){audio();if(gatePassed&&!(G&&G.phase==='result'))startBGM()}else stopBGM()}
 
 /* ---------- card art ---------- */
-function berryInner(stem){return `<path d="M50 102 C40 98 20 74 15 50 C12 33 24 22 50 22 C76 22 88 33 85 50 C80 74 60 98 50 102Z" fill="#e0524d" stroke="#4a3428" stroke-width="3" stroke-linejoin="round"/>
-${[[28,40],[42,36],[58,36],[72,40],[24,56],[38,54],[54,54],[70,56],[34,72],[50,72],[64,70],[42,84],[58,84]].map(([x,y])=>`<ellipse cx="${x}" cy="${y}" rx="2.4" ry="3.6" fill="#fff0c8"/>`).join('')}
-<path d="M50 28 L24 12 L34 28 L18 24 L34 36 L50 30 L66 36 L82 24 L66 28 L76 12 Z" fill="#6ea05a" stroke="#4a3428" stroke-width="2.5" stroke-linejoin="round"/>
-${stem===false?'':'<path d="M50 24 C50 16 54 10 60 6" fill="none" stroke="#4c7a3f" stroke-width="4" stroke-linecap="round"/>'}`}
-function berrySVG(){return `<svg class="berry" viewBox="0 0 100 110" aria-label="いちご">
-${berryInner()}
-</svg>`}
-/* TWINSカード（参考画像の構図）: TWINS文字の下、大きな🍓のヘタの後ろから
-   虹色イモムシ2匹が左右に顔を出す（赤い顔・目・ギザギザ口・虹色の体）。
-   2匹とも同じ辺にいるので、ペア全体をその辺側へ寄せて描く
-   （上辺=ヘタの後ろで参考画像どおり／下辺=先端の下／左右辺=実の横から）。
-   かくした辺と一致するときは cardHTML がこの絵自体を描かないので、
-   良いカードと完全に同じ見た目になる（両方とも隠れる）。 */
-function twinsCater(side,arc){ /* side:-1左/+1右 arc:体の反り方向(上辺+1/下辺-1) */
- const segs=[[9,3,8,'#57b368'],[17,7,7.5,'#ffd43b'],[25,11,7,'#4dabf7'],[32,14,6.5,'#9775fa']];
- const hx=side*10;
- return segs.map(([dx,dy,r,c])=>`<circle cx="${hx+side*dx}" cy="${arc*dy}" r="${r}" fill="${c}" stroke="#4a3428" stroke-width="2.2"/>`).join('')
-  +`<g class="twinsFace"><circle cx="${hx}" cy="0" r="9" fill="#ef5b45" stroke="#4a3428" stroke-width="2.2"/>`
-  +`<circle cx="${hx-3.2}" cy="-2" r="2.7" fill="#fff"/><circle cx="${hx+3.2}" cy="-2" r="2.7" fill="#fff"/>`
-  +`<circle cx="${hx-3.2+side*.7}" cy="-2" r="1.35" fill="#26201d"/><circle cx="${hx+3.2+side*.7}" cy="-2" r="1.35" fill="#26201d"/>`
-  +`<path d="M${hx-5} 3.8 L${hx-2.5} 1.6 L${hx} 3.8 L${hx+2.5} 1.6 L${hx+5} 3.8" fill="none" stroke="#26201d" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></g>`;
+/* カード絵柄（提案v4-1 王道フラット）。座標は viewBox 100x140（カード幅=100）。
+   イチゴ: 中心x=50・上端y=33.6・幅66・高さ78.4（肩が丸く張り先端も丸い）。
+   虫: 頭の半径10.23、頭中心・体の向き・顔の向きは v3/v4 の固定座標そのまま
+   （上=ヘタの後ろ／左右=中央やや上／下=先端の下／TWINS=ヘタの後ろに2匹）。
+   虫を先に描きイチゴで体を覆うので、顔だけのぞく見た目になる。 */
+const ART_BROWN='#4a3428';
+const f1=n=>Math.round(n*10)/10;
+function wormSVG(hx,hy,angleDeg,faceUpDeg){
+ const r=10.23,cols=['#ee964b','#f4d35e','#8ac926','#6a9cc6','#5b7cb4','#9b7ebd'];
+ const a=angleDeg*Math.PI/180,ux=Math.cos(a),uy=Math.sin(a),step=r*.40;
+ let s='';
+ for(let k=6;k>=1;k--)s+=`<circle cx="${f1(hx+ux*step*k)}" cy="${f1(hy+uy*step*k)}" r="${r}" fill="${cols[k-1]}" stroke="${ART_BROWN}" stroke-width="1.15"/>`;
+ s+=`<g class="wormFace"><circle cx="${f1(hx)}" cy="${f1(hy)}" r="${r}" fill="#ee5446" stroke="${ART_BROWN}" stroke-width="1.15"/>`;
+ const fa=faceUpDeg*Math.PI/180,upx=Math.cos(fa),upy=Math.sin(fa),fx=-upy,fy=upx;
+ const P=(right,up)=>[f1(hx+fx*right*r+upx*up*r),f1(hy+fy*right*r+upy*up*r)];
+ [-1,1].forEach(sd=>{
+  const e=P(sd*.38,.34),p=P(sd*.38-.06,.30);
+  s+=`<circle cx="${e[0]}" cy="${e[1]}" r="2.46" fill="#fff" stroke="${ART_BROWN}" stroke-width=".6"/>`
+    +`<circle cx="${p[0]}" cy="${p[1]}" r="1.59" fill="${ART_BROWN}"/>`;
+ });
+ const mouth=[0,1,2,3,4].map(i=>P(-.62+i*.31,-.28+(i%2?.26:0)).join(',')).join(' ');
+ return s+`<polyline points="${mouth}" fill="none" stroke="${ART_BROWN}" stroke-width="1.13" stroke-linecap="round" stroke-linejoin="round"/></g>`;
 }
-function twinsSVG(edge){
- const P={ /* pair:イモムシペアの配置 / berry:大きな🍓の配置（viewBox 100x140） */
-  top:   {pair:'translate(50 37)',                    arc:1,  berry:'translate(7.5 25) scale(.85)', stem:false},
-  bottom:{pair:'translate(50 121)',                   arc:-1, berry:'translate(7.5 15) scale(.85)'},
-  left:  {pair:'translate(2 73) rotate(-90) scale(.82)', arc:1, berry:'translate(15.5 33) scale(.85)'},
-  right: {pair:'translate(98 73) rotate(90) scale(.82)', arc:1, berry:'translate(-.5 33) scale(.85)'}
- }[edge]||{pair:'translate(50 37)',arc:1,berry:'translate(7.5 25) scale(.85)',stem:false};
- return `<svg class="twinsArt" viewBox="0 0 100 140" aria-label="TWINS 虫2匹">
-<g transform="${P.pair}">${twinsCater(-1,P.arc)}${twinsCater(1,P.arc)}</g>
-<g transform="${P.berry}">${berryInner(P.stem)}</g>
-<text x="50" y="17" text-anchor="middle" font-size="16" font-weight="900" letter-spacing="1" fill="#26201d">TWINS</text>
-</svg>`;
+/* 種: 輪郭に沿う半幅表から、行ごとに左右対称・千鳥で置く。
+   縁から4.8以上あけ、間隔約8.8、先端ほど小さく、表面に沿って少し傾ける。 */
+function seedsSVG(){
+ const hwT=[[.10,29],[.20,32.5],[.30,33.3],[.40,32],[.50,29.5],[.60,26],[.70,21.5],[.80,16],[.90,10]];
+ const hwAt=fy=>{for(let i=1;i<hwT.length;i++)if(fy<=hwT[i][0]){const[a,b]=hwT[i-1],[c,d]=hwT[i];return b+(d-b)*(fy-a)/(c-a)}return 10};
+ let s='';
+ [.15,.25,.35,.45,.55,.65,.75,.85].forEach((fy,ri)=>{
+  const hw=hwAt(fy),lim=hw-4.8,y=33.6+78.4*fy;
+  const sets=[0,.5].map(ph=>{const o=[];for(let k=-5;k<=5;k++){const x=(k+ph)*8.8;if(Math.abs(x)<=lim)o.push(x)}return o});
+  const target=2*hw/9.2;
+  const offs=Math.abs(sets[0].length-target)<=Math.abs(sets[1].length-target)?sets[0]:sets[1];
+  const rx=f1(1.62-fy*.28),ry=f1(2.38-fy*.55);
+  offs.forEach(x=>{
+   const cx=f1(50+x),tilt=f1(x/hw*11);
+   s+=`<ellipse cx="${cx}" cy="${f1(y)}" rx="${rx}" ry="${ry}" fill="#fff0cd" transform="rotate(${tilt} ${cx} ${f1(y)})"/>`;
+  });
+ });
+ return s;
 }
-function caterSVG(n){const cols=['#ff6b6b','#ffa94d','#ffd43b','#69db7c','#4dabf7','#9775fa'];
- let s='';const seg=n===2?6:4;
- for(let i=0;i<seg;i++)s+=`<circle cx="${15+i*14}" cy="${21-(i%2)*4}" r="12.5" fill="${cols[i%6]}" stroke="#4a3428" stroke-width="3"/>`;
- return `<svg viewBox="0 0 92 40" width="100%">${s}<circle cx="${14+seg*14}" cy="17" r="13" fill="#fff3d6" stroke="#4a3428" stroke-width="3"/><circle cx="${10+seg*14}" cy="15" r="2.4" fill="#333"/><circle cx="${19+seg*14}" cy="15" r="2.4" fill="#333"/><path d="M${10+seg*14} 22 Q${14.5+seg*14} 26 ${19+seg*14} 22" stroke="#333" fill="none" stroke-width="2.4" stroke-linecap="round"/></svg>`}
+/* ヘタ: 小さい葉を5枚。左右に寝る葉＋立つ葉3枚（中央が一番高い）、
+   尖った楕円形に葉脈、付け根は小さな襟でまとめる（🍓のヘタ）。 */
+function leafSVG(bx,by,tx,ty,w){
+ const dx=tx-bx,dy=ty-by,len=Math.hypot(dx,dy),px=-dy/len*w/2,py=dx/len*w/2;
+ const mx=bx+dx*.42,my=by+dy*.42;
+ const c1=[f1(mx+px),f1(my+py)],c2=[f1(mx-px),f1(my-py)];
+ const vein=[f1(bx+dx*.16),f1(by+dy*.16),f1(bx+dx*.86),f1(by+dy*.86)];
+ return `<path d="M${bx} ${by} Q${c1[0]} ${c1[1]} ${tx} ${ty} Q${c2[0]} ${c2[1]} ${bx} ${by}Z" fill="#6aa84f" stroke="${ART_BROWN}" stroke-width="1.2" stroke-linejoin="round"/>`
+  +`<path d="M${vein[0]} ${vein[1]} L${vein[2]} ${vein[3]}" stroke="#4c7a3f" stroke-width="1" stroke-linecap="round"/>`;
+}
+function calyxSVG(){
+ return leafSVG(46,37,24.5,33.5,9)+leafSVG(54,37,75.5,33.5,9)
+  +leafSVG(47,36,34.5,19,6.8)+leafSVG(53,36,65.5,19,6.8)
+  +leafSVG(50,36,50,16.5,8.6)
+  +`<ellipse cx="50" cy="36.4" rx="10" ry="3.2" fill="#6aa84f" stroke="${ART_BROWN}" stroke-width="1.2"/>`;
+}
+function berryArtSVG(){
+ return `<path d="M50 33.6 C72.4 33.2 84.3 41.4 83.3 57.1 C81.7 79.1 67.2 101 53.6 110.1 C51.3 112 48.7 112 46.4 110.1 C32.8 101 18.3 79.1 16.7 57.1 C15.7 41.4 27.6 33.2 50 33.6Z" fill="#e94f4f" stroke="${ART_BROWN}" stroke-width="1.5" stroke-linejoin="round"/>`
+  +seedsSVG()+calyxSVG();
+}
+/* 虫1匹の固定配置（頭中心・体の角度・顔の上方向） */
+const WORM_POS={
+ top:[40.1,30.9,4,-90], right:[87.6,68.9,148,0],
+ bottom:[62.5,112.8,205,90], left:[12.4,69.7,32,180]};
+/* TWINS: 上辺はv4の構図（ヘタの後ろに2匹）。他の辺はその構図を
+   イチゴ中心(50,72.8)の周りに回した配置で、頭の大きさ・間隔は同じ。 */
+const TWINS_POS={
+ top:[[40.8,33.2,168,-90],[59.2,33.2,12,-90]],
+ right:[[89.6,63.6,258,0],[89.6,82,102,0]],
+ bottom:[[59.2,112.4,348,90],[40.8,112.4,192,90]],
+ left:[[10.4,82,78,180],[10.4,63.6,-78,180]]};
+function cardArtSVG(type,edge){
+ let worms='';
+ if(type==='bug'&&WORM_POS[edge])worms=wormSVG(...WORM_POS[edge]);
+ else if(type==='twins')worms=(TWINS_POS[edge]||TWINS_POS.top).map(w=>wormSVG(...w)).join('');
+ const label=type==='twins'?'<text x="50" y="13" text-anchor="middle" font-size="12.5" font-weight="900" letter-spacing="1" fill="#4a3428">TWINS</text>':'';
+ return `<svg class="cardArt" viewBox="0 0 100 140" aria-label="${type==='twins'?'TWINS 虫2匹':type==='bug'?'虫つきイチゴ':'いちご'}">${worms}${berryArtSVG()}${label}</svg>`;
+}
+function berrySVG(){return cardArtSVG('good',null)}
+function twinsSVG(edge){return cardArtSVG('twins',edge)}
+/* ストーリー・羽化演出用の横向きイモムシ（カードと同じ絵柄） */
+function caterSVG(n){
+ const cols=['#ee964b','#f4d35e','#8ac926','#6a9cc6','#5b7cb4','#9b7ebd'];
+ let s='';
+ for(let k=6;k>=1;k--)s+=`<circle cx="${f1(78-k*10.5)}" cy="${21+(k%2)*2}" r="12" fill="${cols[k-1]}" stroke="${ART_BROWN}" stroke-width="2.4"/>`;
+ s+=`<g class="wormFace"><circle cx="78" cy="20" r="12.5" fill="#ee5446" stroke="${ART_BROWN}" stroke-width="2.4"/>`
+  +`<circle cx="73.5" cy="16" r="3" fill="#fff" stroke="${ART_BROWN}" stroke-width=".8"/><circle cx="82.5" cy="16" r="3" fill="#fff" stroke="${ART_BROWN}" stroke-width=".8"/>`
+  +`<circle cx="74.2" cy="16.5" r="1.9" fill="${ART_BROWN}"/><circle cx="83.2" cy="16.5" r="1.9" fill="${ART_BROWN}"/>`
+  +`<polyline points="71,25.5 74.5,22.5 78,25.5 81.5,22.5 85,25.5" fill="none" stroke="${ART_BROWN}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></g>`;
+ return `<svg viewBox="0 0 96 42" width="100%">${s}</svg>`;
+}
 function butterflySVG(){return `<svg viewBox="0 0 100 80" width="100%">
 <g class="wingL"><ellipse cx="28" cy="26" rx="24" ry="17" fill="#ff9db4" transform="rotate(-24 28 26)"/><ellipse cx="32" cy="54" rx="18" ry="13" fill="#ffd43b" transform="rotate(20 32 54)"/><circle cx="24" cy="24" r="5" fill="#fff" opacity=".65"/></g>
 <g class="wingR"><ellipse cx="72" cy="26" rx="24" ry="17" fill="#9db8d2" transform="rotate(24 72 26)"/><ellipse cx="68" cy="54" rx="18" ry="13" fill="#d0bfff" transform="rotate(-20 68 54)"/><circle cx="76" cy="24" r="5" fill="#fff" opacity=".65"/></g>
@@ -798,10 +852,7 @@ function cardHTML(card,hide,reveal){
  const isBug=card.type!=='good';
  const hidden=hide&&hide!=='none';
  const showBug=isBug&&(reveal||!hidden||hide!==card.edge);
- if(card.type==='twins'&&showBug)return `<div class="card">${twinsSVG(card.edge)}</div>`;
- return `<div class="card">${berrySVG()}
- ${showBug?`<span class="bug ${card.edge}">${caterSVG(1)}</span>`:''}
- </div>`;
+ return `<div class="card">${showBug?cardArtSVG(card.type,card.edge):berrySVG()}</div>`;
 }
 /* 3枚パックを実際の重なりで描く（出品プレビュー・場・CPU・オンライン共通）。
    reveal 時（精算）は重なりを解いて横に広げ、かくれていた虫も全部見せる。
@@ -869,7 +920,7 @@ function packHTML(pack,idx,reveal){
  const claim=pack.claim?`<div class="claim ${pack.claim.type}">${pack.claim.type==='buy'?'🛒':'🔍'} ${esc(G.players[pack.claim.by].name)}が${pack.claim.type==='buy'?'購入':'チェック'}（🪙${pack.claim.price}）</div>`:'<div class="claim"></div>';
  return `<div class="pack ${pack.seller===ME?'mine':''} ${selectedPack===idx?'sel':''} ${G.phase==='resolve'&&idx<G.resolveIdx?'done':''} ${G.phase==='resolve'&&idx===G.resolveIdx?'sel':''}" data-pack="${idx}">
   <div class="seller"><span class="dot" style="background:${seller.color}"></span>${esc(seller.name)}のパック</div>
-  ${stackHTML(pack.cards,pack.hide,reveal,{stageH:reveal?128:158})}
+  ${stackHTML(pack.cards,pack.hide,reveal,{stageH:reveal?110:196})}
   ${claim}</div>`;
 }
 function renderPacks(){
@@ -934,7 +985,7 @@ function renderPreview(){
  const me=G.players[ME];
  const cards=[0,1,2].map(i=>picked[i]===undefined?null:me.hand[picked[i]]);
  /* プレビュー＝場に出る見た目そのもの（同じ stackHTML）。未選択の層は点線の置き場所 */
- $('preview').innerHTML=stackHTML(cards,hideSel,false,{stageH:300,labels:true,layerAttr:true});
+ $('preview').innerHTML=stackHTML(cards,hideSel,false,{stageH:330,labels:true,layerAttr:true});
  $('previewCaption').innerHTML=
    hideCaption(0,cards[0],hideSel[0])+'<br>'+hideCaption(1,cards[1],hideSel[1])+
    (cards[2]?`<br>上：全部見える${cards[2].type==='good'?'（虫なし）':`（🐛虫は${DIR_JA[cards[2].edge]}辺）`}`:'<br>上：まだ選んでないよ');
