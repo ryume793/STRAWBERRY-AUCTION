@@ -20,7 +20,7 @@ button:disabled{opacity:.4}
 .bunting i:nth-child(2n){border-top-color:#e9c46a}.bunting i:nth-child(3n){border-top-color:#7fb069}.bunting i:nth-child(4n){border-top-color:#9db8d2}
 h1.title{margin:2px 0 0;text-align:center;font-size:clamp(26px,8vw,40px);line-height:1.15;color:#c73e36;text-shadow:2px 2px 0 #fff,-1px -1px 0 #fff,0 4px 10px rgba(74,52,40,.18);letter-spacing:.02em}
 .subtitle{text-align:center;font-weight:700;color:#8a5a3b;margin:2px 0 8px;font-size:14px}
-.kv{width:100%;border-radius:22px;box-shadow:0 10px 26px rgba(74,52,40,.18);display:block;border:3px solid #4a3428}
+.kv{width:100%;height:min(52dvh,460px);object-fit:cover;object-position:center 82%;border-radius:22px;box-shadow:0 10px 26px rgba(74,52,40,.18);display:block;border:3px solid #4a3428}
 .panel{background:rgba(255,255,255,.88);border:3px solid #e6d3ae;border-radius:20px;padding:12px;margin:12px 0;box-shadow:0 6px 16px rgba(74,52,40,.10)}
 .panel h2{margin:0 0 8px;text-align:center;font-size:19px;color:#c73e36}
 .row{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
@@ -40,11 +40,10 @@ input.code{font-size:26px;letter-spacing:.35em;font-weight:900}
 .hidden{display:none!important}
 .hint{text-align:center;font-size:13px;font-weight:700;color:#96805f;line-height:1.6}
 /* gate */
-#gate{position:fixed;inset:0;z-index:60;background:#f7ecd2 none center/cover no-repeat;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;padding:24px 18px calc(34px + env(safe-area-inset-bottom))}
-#gate .veil{position:absolute;inset:0;background:linear-gradient(180deg,rgba(247,236,210,.0),transparent 35%,rgba(247,236,210,.0))}
-#gate>*{position:relative}
-#gate h1{color:#4a3428;text-shadow:2px 2px 0 #fff8ea;font-size:clamp(30px,9.5vw,46px);text-align:center;margin:0;line-height:1.2}
-#gate p{color:#4a3428;font-weight:800;text-shadow:1px 1px 0 #fff8ea;margin:8px 0 16px;text-align:center}
+#gate{position:fixed;inset:0;z-index:60;background:#f7ecd2;display:flex;flex-direction:column;align-items:center;padding:calc(14px + env(safe-area-inset-top)) 16px calc(22px + env(safe-area-inset-bottom));gap:10px;overflow:hidden}
+#gate h1{color:#c73e36;font-size:clamp(32px,10vw,48px);text-align:center;margin:0;line-height:1.18;letter-spacing:.02em;text-shadow:3px 3px 0 #fff,-2px -2px 0 #fff,2px -2px 0 #fff,-2px 2px 0 #fff,0 6px 0 rgba(74,52,40,.18);flex:none}
+#gateKv{flex:1 1 auto;min-height:0;width:min(100%,520px);object-fit:cover;object-position:center 82%;border-radius:24px;border:3px solid #4a3428;box-shadow:0 8px 22px rgba(74,52,40,.18)}
+#gate p{color:#7a5a40;font-weight:800;margin:0;text-align:center;line-height:1.55;flex:none}
 #gateBtn{padding:16px 44px;border-radius:999px;background:#e0524d;border:3px solid #4a3428;color:#fff;font-size:22px;font-weight:900;box-shadow:0 6px 0 #9c2b28;animation:bob 1.6s ease-in-out infinite;min-height:60px}
 @keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
 /* story */
@@ -142,8 +141,8 @@ input.code{font-size:26px;letter-spacing:.35em;font-weight:900}
 </head>
 <body>
 <div id="gate">
-  <div class="veil"></div>
   <h1>🍓 ストロベリー<br>オークション 🍓</h1>
+  <img id="gateKv" src="" alt="農作業の格好をした動物たちとニジイモムシ">
   <p>虫をかくして出品！<br>買うか、チェックか——ドキドキの朝市</p>
   <button id="gateBtn">タップして入場</button>
 </div>
@@ -1274,7 +1273,7 @@ function maybeShowChoice(){
 
 /* ---------- wiring ---------- */
 if(HAS_DOM){
- $('gate').style.backgroundImage='url('+KV_URI+')';$('storyImg').src=KV_URI;$('homeKv').src=KV_URI;
+ $('gateKv').src=KV_URI;$('storyImg').src=KV_URI;$('homeKv').src=KV_URI;
  setSoundBtns();
  $('nameInput').value=store.get('sa_name','');
  const params=new URLSearchParams(location.search);
