@@ -79,31 +79,49 @@ input.code{font-size:26px;letter-spacing:.35em;font-weight:900}
 .pack .seller{font-weight:900;font-size:14.5px;margin-bottom:4px}
 .pack .claim{font-size:13px;font-weight:900;min-height:20px;color:#2e7d46}
 .pack .claim.check{color:#7b4bb7}
-.pack .waiting{font-size:26px;padding:34px 0 40px}
-.fan{position:relative;height:118px;margin:2px auto 0;width:150px}
-.fan .card{position:absolute;width:74px;height:104px}
-.fan .card:nth-child(1){left:0;top:12px;transform:rotate(-7deg)}
-.fan .card:nth-child(2){left:38px;top:5px;z-index:2}
-.fan .card:nth-child(3){left:76px;top:0;transform:rotate(7deg);z-index:3}
-.card{background:linear-gradient(180deg,#fffdf7,#fff1f3);border:2.5px solid #ffb3c6;border-radius:12px;position:relative;overflow:hidden;box-shadow:0 3px 7px rgba(180,60,90,.18)}
+.pack .waiting{font-size:26px;padding:57px 0 63px}
+/* 3枚パックは実際の重なりで表示する。--cw=カード幅、位置はカード幅単位（stackLayout） */
+.stack{position:relative;margin:2px auto 0;height:176px;display:flex;align-items:center;justify-content:center}
+.stack .stackIn{position:relative;flex:none;width:min(100%,calc(var(--stageH)*var(--bw)/var(--bh)));aspect-ratio:var(--bw)/var(--bh)}
+.stack .card{position:absolute;width:calc(100%/var(--bw));height:calc(140%/var(--bh));left:calc(var(--x)*100%/var(--bw));top:calc(var(--y)*100%/var(--bh));transition:left .35s ease,top .35s ease}
+.stack .layerTag{position:absolute;left:3px;bottom:3px;z-index:8;background:rgba(90,48,64,.72);color:#fff;font-size:10.5px;font-weight:900;padding:1px 6px;border-radius:99px;pointer-events:none}
+.card{background:linear-gradient(180deg,#fffdf7,#fff1f3);border:2.5px solid #ffb3c6;border-radius:12px;position:relative;overflow:visible;box-shadow:0 3px 7px rgba(180,60,90,.22)}
 .card svg.berry{position:absolute;inset:6% 8%;width:84%;height:88%}
-.card .bug{position:absolute;width:44%;z-index:4;filter:drop-shadow(0 2px 2px rgba(0,0,0,.25))}
-.card .bug.top{top:-2px;left:28%}.card .bug.bottom{bottom:-2px;left:28%}
-.card .bug.left{left:-8px;top:38%;transform:rotate(90deg)}.card .bug.right{right:-8px;top:38%;transform:rotate(-90deg)}
-.card .flap{position:absolute;z-index:5;background:repeating-linear-gradient(45deg,#7cc47f,#7cc47f 7px,#67b26b 7px,#67b26b 14px);color:#fff;font-weight:900;display:flex;align-items:center;justify-content:center;text-shadow:0 1px 2px rgba(0,0,0,.4)}
-.card .flap.top{top:0;left:0;right:0;height:24%;border-radius:0 0 50% 50%}
-.card .flap.bottom{bottom:0;left:0;right:0;height:24%;border-radius:50% 50% 0 0}
-.card .flap.left{left:0;top:0;bottom:0;width:26%;border-radius:0 50% 50% 0}
-.card .flap.right{right:0;top:0;bottom:0;width:26%;border-radius:50% 0 0 50%}
+/* 虫は辺の中央に半分はみ出して付く（この寸法が stackLayout の隠れ判定と一致する） */
+.card .bug{position:absolute;width:38%;z-index:4;filter:drop-shadow(0 2px 2px rgba(0,0,0,.25));pointer-events:none}
+.card .bug.top{top:-2.2%;left:31%}.card .bug.bottom{bottom:-2.2%;left:31%}
+.card .bug.left{left:-19%;top:44.1%;transform:rotate(90deg)}.card .bug.right{right:-19%;top:44.1%;transform:rotate(-90deg)}
 .card .twins{position:absolute;top:3px;right:3px;z-index:6;background:#7b4bb7;color:#fff;font-size:9.5px;font-weight:900;padding:2px 5px;border-radius:99px}
 #hand{display:flex;flex-wrap:wrap;gap:7px;justify-content:center;margin:8px 0}
 #hand .card{width:64px;height:90px;flex:none}
 #hand .card.picked{outline:4px solid #f43f6e;outline-offset:1px;transform:translateY(-7px)}
 #hand .card.locked{opacity:.45}
-#preview{display:flex;gap:10px;justify-content:center;align-items:flex-end;margin:6px 0}
-#preview .slot{text-align:center;font-size:12.5px;font-weight:900;color:#c2436b}
-#preview .card{width:86px;height:120px;margin:0 auto 3px}
-#preview .empty{width:86px;height:120px;border:3px dashed #ffb3c6;border-radius:12px;display:flex;align-items:center;justify-content:center;color:#e58aa5;font-size:26px;background:rgba(255,255,255,.6);margin:0 auto 3px}
+#preview{margin:4px 0 2px}
+#preview .stack{height:min(320px,58dvh)}
+#preview .stack .card{touch-action:none;cursor:grab}
+#preview .stack .card.dragging{transition:none;cursor:grabbing;filter:brightness(1.05)}
+#preview .stack .card .layerTag{background:#f43f6e;font-size:12px;padding:2px 8px}
+#preview .empty{position:absolute;width:calc(100%/var(--bw));height:calc(140%/var(--bh));left:calc(var(--x)*100%/var(--bw));top:calc(var(--y)*100%/var(--bh));border:3px dashed #ffb3c6;border-radius:12px;display:flex;align-items:center;justify-content:center;color:#e58aa5;font-size:24px;font-weight:900;background:rgba(255,255,255,.55);transition:left .35s ease,top .35s ease}
+#previewCaption{text-align:center;font-size:13.5px;font-weight:800;line-height:1.65;color:#8a4a5e;min-height:44px}
+#hand .inspectBadge{position:absolute;right:-4px;bottom:-4px;z-index:9;width:30px;height:30px;border-radius:50%;background:#fff;border:2.5px solid #a5d8ff;font-size:15px;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 5px rgba(0,0,0,.18)}
+/* わたしのカード確認（手持ち・入手） */
+#myCardsBtn{width:100%;margin:2px 0 8px}
+.myGrid{display:flex;flex-wrap:wrap;gap:10px 8px;justify-content:center;margin:6px 0 12px}
+.myGrid .myCard{text-align:center;font-size:12px;font-weight:900;color:#8a4a5e;width:72px}
+.myGrid .card{width:64px;height:90px;margin:0 auto 3px}
+.myGrid .myCard button{all:unset;cursor:pointer;display:block;margin:0 auto}
+#inspectStage{display:flex;flex-direction:column;align-items:center;gap:8px}
+#inspectWrap{position:relative;width:190px;height:266px;margin:14px 0 6px;touch-action:none;cursor:grab}
+#inspectCard{position:absolute;inset:0;transition:transform .3s ease}
+#inspectCard .card{width:100%;height:100%}
+#inspectCard .edgeLab{position:absolute;z-index:9;background:#5a3040;color:#fff;font-weight:900;font-size:13px;width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;pointer-events:none}
+#inspectCard .edgeLab.top{top:-13px;left:calc(50% - 13px)}#inspectCard .edgeLab.bottom{bottom:-13px;left:calc(50% - 13px)}
+#inspectCard .edgeLab.left{left:-13px;top:calc(50% - 13px)}#inspectCard .edgeLab.right{right:-13px;top:calc(50% - 13px)}
+#inspectCard .edgeLab.hasBug{background:#f43f6e;box-shadow:0 0 0 3px #ffc2d1}
+.edgeBtns{display:flex;gap:7px;justify-content:center;flex-wrap:wrap}
+.edgeBtns button{padding:10px 14px;border-radius:999px;background:#fff;border:3px solid #ffb3c6;font-weight:900;color:#c2436b;font-size:15px;min-height:46px}
+.edgeBtns button.on{background:#ff5b7f;color:#fff;border-color:#ff5b7f}
+#inspectSummary{text-align:center;font-weight:900;font-size:16px;line-height:1.7}
 #actionBtns{display:flex;gap:8px;margin:10px 0}
 #buyBtn,#checkBtn{flex:1;padding:15px 6px;border-radius:18px;color:#fff;font-size:18px;font-weight:900;min-height:58px}
 #buyBtn{background:linear-gradient(180deg,#ffb340,#f28c13);box-shadow:0 5px 0 #b25f06}
@@ -231,11 +249,22 @@ input.code{font-size:26px;letter-spacing:.35em;font-weight:900}
       <button id="buyBtn">🛒 買う</button>
       <button id="checkBtn">🔍 チェック</button>
     </div>
+    <button class="subbtn blue" id="myCardsBtn">🎴 わたしのカードを見る（手持ち・入手したカード）</button>
     <div id="exhibitArea" class="hidden">
-      <div class="hint">手持ちから3枚えらんで出品パックを作ろう<br>（えらんだ順＝下・中・上。上は全部見える！）</div>
+      <div class="hint">手持ちから3枚えらんで、実際に重ねて出品パックを作ろう<br>（えらんだ順＝下・中・上。上は全部見える！）</div>
       <div id="preview"></div>
-      <div class="hint">プレビューの下・中のカードをタップすると<br>「かくす向き」が変わるよ（葉っぱ＝かくした場所）</div>
+      <div id="previewCaption"></div>
+      <div class="row" style="margin:4px 0">
+        <button class="subbtn blue" id="cycle0Btn">⟳ 下カードをずらす</button>
+        <button class="subbtn blue" id="cycle1Btn">⟳ 中カードをずらす</button>
+      </div>
+      <div class="hint">下・中のカードは<b>ドラッグ</b>でずらせるよ（タップでも順にずれる）。<br>上のカードの下に入った辺がかくれる。斜めに大きくずらすと全部見える！<br>このプレビューが、そのまま場に出る見た目だよ。</div>
+      <div class="row" style="margin:7px 0">
+        <button class="subbtn pink" id="swap01Btn">⇅ 下と中を入れ替え</button>
+        <button class="subbtn pink" id="swap12Btn">⇅ 中と上を入れ替え</button>
+      </div>
       <div id="hand"></div>
+      <div class="hint">手持ちカードの🔍をタップすると、回して4辺を確認できるよ</div>
       <div class="row">
         <button class="subbtn pink" id="autoBtn">🎲 おまかせ</button>
         <button class="subbtn" id="confirmBtn" style="flex:1.6;background:#e7f7df">🔔 このパックで出品！</button>
@@ -254,6 +283,7 @@ input.code{font-size:26px;letter-spacing:.35em;font-weight:900}
       🐛 虫つきイチゴ1個につき、良いイチゴ1個を失う（−1点）<br>
       🦋 ニジイモムシが<b>ちょうど7匹</b>なら全員羽化！ 虫つきも良いイチゴになる
     </div>
+    <div class="row"><button class="subbtn blue" id="myCardsBtnResult">🎴 わたしの入手カードを見る</button></div>
     <button class="bigbtn" id="againBtn">🔁 もう一度あそぶ</button>
     <div class="row"><button class="subbtn pink" id="homeBtn">🏠 ホームへ</button></div>
   </section>
@@ -263,7 +293,8 @@ input.code{font-size:26px;letter-spacing:.35em;font-weight:900}
   <h2>📖 あそびかた</h2>
   <p><b>目的</b>：最後に良いイチゴを一番多く集めた人の勝ち！</p>
   <p><b>カード</b>：良いイチゴ39枚／虫つき8枚（虫の場所は上下左右×2枚）／TWINS（双子の虫）1枚の計48枚。4人戦は手持ち12枚・コイン4枚・全4回、3人戦は手持ち15枚（中央の農協に3枚公開）・コイン5枚・全5回。</p>
-  <p><b>① 出品</b>：毎回、手持ちから3枚を重ねてパック出品。一番上は全部見えるけど、下と中は上下左右の1か所を葉っぱでかくせる（虫を最大2匹かくせる）。良いイチゴでも「かくしてるフリ」がブラフになる！ TWINSは最後の回に必ず出品。</p>
+  <p><b>① 出品</b>：毎回、手持ちから3枚を実際に重ねてパック出品。一番上は全部見えるけど、下と中はカードをずらして、上下左右の1辺を上のカードの下にかくせる（虫を最大2匹かくせる）。斜めに大きくずらせば全部見せることもできる。良いイチゴでも「かくしてるフリ」がブラフになる！ 出品画面では下・中のカードをドラッグ（タップでも可）してずらし、プレビューがそのまま場の見た目になります。TWINSは最後の回に必ず出品。</p>
+  <p><b>自分のカード確認</b>：「🎴 わたしのカードを見る」から、手持ち・出品中・入手したカードをタップすると大きく表示され、ドラッグやボタンで回して上下左右の4辺すべてを確認できます（虫がどの辺にいるか表示されます）。他の人の未公開カードは見られません。</p>
   <p><b>② 買う／チェック（順番制）</b>：全員のパックがそろったら、順番に1人1アクション。コイン1枚で<b>買う</b>（3枚全部もらえる。すでに買われているパックは、多く払って上乗せできる。上乗せされた人はコインが戻り、もう一度自分の番が来る）か<b>チェック</b>（虫がいるか確かめる。まだ誰も付いていないパックだけ）。コインがある人は必ず買うかチェックする。コインが無い人・買える／チェックできるパックが無い人はパス。</p>
   <p><b>チェック成功</b>（虫がいた）：出品者からコイン1枚＋パックの良いイチゴをもらえる。虫も引き取るか選べる。出品者にコインが無ければ、代わりに出品者の手持ち（獲得済み）の良いイチゴを2個までもらえる。</p>
   <p><b>チェック失敗</b>（虫がいない）：パックは全部出品者のもの。払ったコインも出品者へ！</p>
@@ -271,6 +302,23 @@ input.code{font-size:26px;letter-spacing:.35em;font-weight:900}
   <p><b>精算</b>：虫つき1個につき良いイチゴ1個を失う。ただしニジイモムシが<b>ちょうど7匹</b>集まるとニジイロチョウに羽化して、虫つきも良いイチゴになる！（TWINSは2匹分。8匹以上は羽化しない）手に入れた虫はみんなに公開されるよ。</p>
   <p><b>アプリ版の約束</b>：もとのゲームは早い者勝ちだけど、アプリ版は<b>順番制</b>に翻案しています。最初の番の人は毎回ひとつずつ回ります。出品は全員同時で、全員そろうまで他の人のパックは見えません。オンラインで途中で抜けた人の席はCPUが引き継ぎます。</p>
   <button class="bigbtn" id="helpClose">わかった！</button>
+</div></div>
+
+<div id="myCardsModal" class="modal hidden"><div class="box">
+  <h2>🎴 わたしのカード</h2>
+  <div id="myCardsList"></div>
+  <div id="inspectStage" class="hidden">
+    <div id="inspectSummary"></div>
+    <div id="inspectWrap"><div id="inspectCard"></div></div>
+    <div class="hint">カードを左右にドラッグ（またはタップ）で回せるよ。<br>辺のボタンを押すと、その辺が上に来るよ。</div>
+    <div class="edgeBtns" id="inspectEdgeBtns"></div>
+    <div class="edgeBtns">
+      <button id="inspectRotL">⟲ 左に回す</button>
+      <button id="inspectRotR">⟳ 右に回す</button>
+      <button id="inspectBack">↩ 一覧へ</button>
+    </div>
+  </div>
+  <button class="bigbtn" id="myCardsClose">とじる</button>
 </div></div>
 
 <div id="choiceModal" class="modal hidden"><div class="box" style="text-align:center">
@@ -462,6 +510,63 @@ function scoreOf(p){
 function exposedBugs(pack){
  return pack.cards.filter((c,j)=>c.type!=='good'&&(j===2||!pack.hide[j]||pack.hide[j]==='none'||pack.hide[j]!==c.edge));
 }
+/* ---------- パックの重なり配置（実際の置き方） ----------
+   hide[i]=かくす辺。下・中のカードは、かくす辺が上のカードの下に入る向きへずらす
+   （上辺をかくす＝下へずらす、左辺をかくす＝右へずらす…）。
+   'none'/null は斜めに大きくずらして4辺とも見せる。
+   座標はカード幅=1・高さ=1.4 の単位。[下,中,上] の位置と外接サイズを返す。
+   下カードは中カードだけでなく上カードにも隠れ直さないよう、ずらし量を調整する
+   （中と逆向き／直交向きにずらすときは大きめにずらして上カードの外へ出す）。
+   判定（exposedBugs 等）は従来どおり hide と虫の辺の一致で決まり、ここは見た目だけ。 */
+const OPP_DIR={top:'bottom',bottom:'top',left:'right',right:'left'};
+function stackLayout(hide){
+ const h0=hide&&hide[0]?hide[0]:'none',h1=hide&&hide[1]?hide[1]:'none';
+ const base1={top:[0,.54],bottom:[0,-.54],left:[.44,0],right:[-.44,0]};
+ const base0={top:[0,.62],bottom:[0,-.62],left:[.52,0],right:[-.52,0]};
+ let v1,v0;
+ if(h1==='none')v1=[h0==='right'?-.50:.50,h0==='bottom'?-.74:.74];
+ else v1=base1[h1];
+ if(h0==='none'){
+   if(h1==='none')v0=[.56,-.98];
+   else if(h1==='bottom')v0=[.56,-.84];
+   else if(h1==='right')v0=[-.56,.84];
+   else v0=[.56,.84];
+ }else{
+   v0=base0[h0].slice();
+   const boost=(h1!=='none'&&OPP_DIR[h1]===h0)?(h0==='left'||h0==='right'?1.75:1.55)
+     :(h1!==h0?1.3:1);
+   v0=[v0[0]*boost,v0[1]*boost];
+ }
+ const top=[0,0],mid=v1,bot=[mid[0]+v0[0],mid[1]+v0[1]];
+ const pts=[bot,mid,top];
+ const minX=Math.min(...pts.map(q=>q[0])),minY=Math.min(...pts.map(q=>q[1]));
+ const pos=pts.map(q=>({x:q[0]-minX,y:q[1]-minY}));
+ return {pos,bw:Math.max(...pos.map(q=>q.x))+1,bh:Math.max(...pos.map(q=>q.y))+1.4};
+}
+/* 虫グリフの外接矩形（カード幅単位・CSSの .bug 寸法と一致）。
+   各層・各辺について、上のカードに隠れず見えている割合を返す（検証用）。
+   かくす辺は0、他の辺は十分見えることが配置の条件。 */
+const BUG_BOX={top:[.31,-.03,.69,.135],bottom:[.31,1.265,.69,1.43],
+ left:[-.0825,.51,.0825,.89],right:[.9175,.51,1.0825,.89]};
+function stackBugVisibility(hide){
+ const {pos}=stackLayout(hide);
+ return [0,1].map(layer=>{
+   const out={};
+   DIRS.forEach(e=>{
+     const b=BUG_BOX[e],n=24;let vis=0;
+     for(let i=0;i<n;i++)for(let j=0;j<n;j++){
+       const x=pos[layer].x+b[0]+(i+.5)/n*(b[2]-b[0]);
+       const y=pos[layer].y+b[1]+(j+.5)/n*(b[3]-b[1]);
+       let covered=false;
+       for(let a=layer+1;a<3;a++)
+         if(x>=pos[a].x&&x<=pos[a].x+1&&y>=pos[a].y&&y<=pos[a].y+1.4)covered=true;
+       if(!covered)vis++;
+     }
+     out[e]=vis/(n*n);
+   });
+   return out;
+ });
+}
 /* ---------- CPU ---------- */
 function cpuExhibitChoice(G,seat){
  const p=G.players[seat],last=G.round===G.rounds;
@@ -585,7 +690,10 @@ function butterflySVG(){return `<svg viewBox="0 0 100 80" width="100%">
 <ellipse cx="32" cy="54" rx="18" ry="13" fill="#ffd43b" transform="rotate(20 32 54)"/><ellipse cx="68" cy="54" rx="18" ry="13" fill="#d0bfff" transform="rotate(-20 68 54)"/>
 <ellipse cx="50" cy="42" rx="6" ry="24" fill="#5a4066"/><circle cx="50" cy="16" r="8" fill="#5a4066"/>
 <path d="M46 10 Q38 0 32 2 M54 10 Q62 0 68 2" stroke="#5a4066" fill="none" stroke-width="2.4" stroke-linecap="round"/></svg>`}
-/* card: {type,edge} hide: dir|null|'none' reveal: かくした虫も見せる。顔は全カード共通（虫の有無がバレないように） */
+/* card: {type,edge} hide: dir|null|'none' reveal: かくした虫も見せる。
+   かくれた辺は上のカードが物理的に覆うので葉っぱ等の目印は付けない。
+   かくした虫のグリフ自体も描かない（はみ出し漏れ防止。顔は全カード共通で、
+   かくした虫カードは良いカードと完全に同じHTMLになる）。 */
 function cardHTML(card,hide,reveal){
  const isBug=card.type!=='good';
  const hidden=hide&&hide!=='none';
@@ -593,8 +701,31 @@ function cardHTML(card,hide,reveal){
  return `<div class="card">${berrySVG()}
  ${card.type==='twins'&&showBug?'<span class="twins">TWINS</span>':''}
  ${showBug?`<span class="bug ${card.edge}">${caterSVG(card.type==='twins'?2:1)}</span>`:''}
- ${hidden&&!reveal?`<span class="flap ${hide}">？</span>`:''}
  </div>`;
+}
+/* 3枚パックを実際の重なりで描く（出品プレビュー・場・CPU・オンライン共通）。
+   reveal 時（精算）は重なりを解いて横に広げ、かくれていた虫も全部見せる。
+   opts: {stageH:px, labels:下中上タグ, layerAttr:ドラッグ用data-layer} */
+function stackHTML(cards,hide,reveal,opts){
+ opts=opts||{};
+ let pos,bw,bh;
+ if(reveal){pos=[{x:0,y:0},{x:1.08,y:0},{x:2.16,y:0}];bw=3.16;bh=1.4}
+ else{const L=stackLayout(hide);pos=L.pos;bw=L.bw;bh=L.bh}
+ const stageH=opts.stageH||176;
+ const inner=cards.map((c,i)=>{
+   if(!c)return `<div class="empty" style="--x:${pos[i].x};--y:${pos[i].y};z-index:${i+1}">${['下','中','上'][i]}</div>`;
+   const html=cardHTML(c,reveal?null:(hide?hide[i]:null),reveal);
+   const tag=(opts.labels||reveal)?`<span class="layerTag">${['下','中','上'][i]}</span>`:'';
+   return html.replace('class="card"',
+     `class="card" style="--x:${pos[i].x};--y:${pos[i].y};z-index:${i+1}"`+
+     (opts.layerAttr?` data-layer="${i}" role="button" tabindex="0" aria-label="${['下','中','上'][i]}のカード（ドラッグでずらす）"`:''))
+     .replace(/<\/div>$/,tag+'</div>');
+ }).join('');
+ return `<div class="stack" style="--bw:${bw};--bh:${bh};--stageH:${stageH}px;height:${stageH}px"><div class="stackIn">${inner}</div></div>`;
+}
+function bugLabel(c){
+ if(c.type==='good')return '🍓 良いイチゴ';
+ return (c.type==='twins'?'🐛🐛 TWINS（2匹）':'🐛 虫つき')+'・'+DIR_JA[c.edge]+'辺';
 }
 
 /* ---------- story ---------- */
@@ -637,7 +768,7 @@ function packHTML(pack,idx,reveal){
  const claim=pack.claim?`<div class="claim ${pack.claim.type}">${pack.claim.type==='buy'?'🛒':'🔍'} ${esc(G.players[pack.claim.by].name)}が${pack.claim.type==='buy'?'購入':'チェック'}（🪙${pack.claim.price}）</div>`:'<div class="claim"></div>';
  return `<div class="pack ${pack.seller===ME?'mine':''} ${selectedPack===idx?'sel':''} ${G.phase==='resolve'&&idx<G.resolveIdx?'done':''} ${G.phase==='resolve'&&idx===G.resolveIdx?'sel':''}" data-pack="${idx}">
   <div class="seller"><span class="dot" style="background:${seller.color}"></span>${esc(seller.name)}のパック</div>
-  <div class="fan">${pack.cards.map((c,i)=>cardHTML(c,pack.hide[i],reveal)).join('')}</div>
+  ${stackHTML(pack.cards,pack.hide,reveal,{stageH:reveal?128:158})}
   ${claim}</div>`;
 }
 function renderPacks(){
@@ -684,36 +815,155 @@ function renderHand(){
   const order=picked.indexOf(i);
   const locked=c.type==='twins'&&!last;
   return `<div style="position:relative" data-hand="${i}">${cardHTML(c,null,true).replace('class="card"','class="card'+(order>=0?' picked':'')+(locked?' locked':'')+'"')}
-  ${order>=0?`<span style="position:absolute;left:3px;top:3px;z-index:7;background:#f43f6e;color:#fff;font-weight:900;font-size:12px;width:22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center">${['下','中','上'][order]}</span>`:''}</div>`;
+  ${order>=0?`<span style="position:absolute;left:3px;top:3px;z-index:7;background:#f43f6e;color:#fff;font-weight:900;font-size:12px;width:22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center">${['下','中','上'][order]}</span>`:''}
+  <button type="button" class="inspectBadge" data-inspect-hand="${i}" aria-label="このカードの4辺を見る">🔍</button></div>`;
  }).join('');
  document.querySelectorAll('#hand [data-hand]').forEach(el=>el.onclick=()=>onHandTap(+el.dataset.hand));
+ document.querySelectorAll('#hand [data-inspect-hand]').forEach(el=>el.onclick=e=>{
+   e.stopPropagation();openInspector(G.players[ME].hand[+el.dataset.inspectHand],'手持ちのカード');
+ });
+}
+/* かくす辺の説明（自分のプレビュー用キャプション。場のパックには出ない） */
+function hideCaption(layer,card,hide){
+ const name=['下','中'][layer],above=['中','上'][layer];
+ if(!card)return `${name}：まだ選んでないよ`;
+ const bugNote=card.type==='good'?'（虫なし）'
+   :(hide===card.edge?'（🐛虫はここ！）':`（🐛虫は${DIR_JA[card.edge]}辺・見えてる）`);
+ if(!hide||hide==='none')return `${name}：斜めにずらして全部見せる${bugNote}`;
+ return `${name}：${DIR_JA[hide]}辺が${above}カードの下にかくれる${bugNote}`;
 }
 function renderPreview(){
- $('preview').innerHTML=[0,1,2].map(i=>{
-  const label=['下（かくせる）','中（かくせる）','上（全部見える）'][i];
-  if(picked[i]===undefined)return `<div class="slot"><div class="empty">？</div>${label}</div>`;
-  const c=G.players[ME].hand[picked[i]];
-  return `<div class="slot"><div data-prev="${i}">${cardHTML(c,i<2?hideSel[i]:null,false)}</div>${label}${i<2?`<br>かくす：${DIR_JA[hideSel[i]||'none']}`:''}</div>`;
- }).join('');
- document.querySelectorAll('#preview [data-prev]').forEach(el=>el.onclick=()=>{
-  const i=+el.dataset.prev;if(i>1)return;
-  const order=['top','right','bottom','left','none'];
-  hideSel[i]=order[(order.indexOf(hideSel[i]||'none')+1)%order.length];
-  SE.tap();renderPreview();
- });
- const last=G.round===G.rounds,me=G.players[ME];
+ const me=G.players[ME];
+ const cards=[0,1,2].map(i=>picked[i]===undefined?null:me.hand[picked[i]]);
+ /* プレビュー＝場に出る見た目そのもの（同じ stackHTML）。未選択の層は点線の置き場所 */
+ $('preview').innerHTML=stackHTML(cards,hideSel,false,{stageH:300,labels:true,layerAttr:true});
+ $('previewCaption').innerHTML=
+   hideCaption(0,cards[0],hideSel[0])+'<br>'+hideCaption(1,cards[1],hideSel[1])+
+   (cards[2]?`<br>上：全部見える${cards[2].type==='good'?'（虫なし）':`（🐛虫は${DIR_JA[cards[2].edge]}辺）`}`:'<br>上：まだ選んでないよ');
+ document.querySelectorAll('#preview [data-layer]').forEach(el=>attachStackDrag(el,+el.dataset.layer));
+ const last=G.round===G.rounds;
  const twinsOk=!last||!me.hand.some(c=>c.type==='twins')||picked.some(i=>me.hand[i].type==='twins');
  $('confirmBtn').disabled=picked.length!==3||!twinsOk;
+ $('swap01Btn').disabled=picked.length<2;
+ $('swap12Btn').disabled=picked.length<3;
+ $('cycle0Btn').disabled=picked.length<1;
+ $('cycle1Btn').disabled=picked.length<2;
+}
+/* 下・中のカードを直接ドラッグしてずらす。ずらした向きの反対の辺が上のカードの下に入る。
+   斜めドラッグ＝全部見せる、タップ＝次の置き方へ順に回す。 */
+function cycleLayer(layer){
+ const order=['top','right','bottom','left','none'];
+ slideLayer(layer,order[(order.indexOf(hideSel[layer]||'none')+1)%order.length]);
+}
+function slideLayer(layer,hide){
+ if(layer>1||picked[layer]===undefined)return;
+ hideSel[layer]=hide;SE.tap();renderPreview();
+}
+function attachStackDrag(el,layer){
+ if(layer>1||picked[layer]===undefined)return;
+ let sx=0,sy=0,dragging=false;
+ el.addEventListener('pointerdown',e=>{
+   dragging=true;sx=e.clientX;sy=e.clientY;el.classList.add('dragging');
+   try{el.setPointerCapture(e.pointerId)}catch(_){}
+   e.preventDefault();
+ });
+ el.addEventListener('pointermove',e=>{
+   if(!dragging)return;
+   el.style.transform=`translate(${e.clientX-sx}px,${e.clientY-sy}px)`;
+ });
+ const finish=e=>{
+   if(!dragging)return;dragging=false;el.classList.remove('dragging');el.style.transform='';
+   const dx=e.clientX-sx,dy=e.clientY-sy,adx=Math.abs(dx),ady=Math.abs(dy);
+   if(Math.max(adx,ady)<9){cycleLayer(layer);return} /* タップ：置き方を順に回す */
+   if(adx>26&&ady>26&&Math.min(adx,ady)/Math.max(adx,ady)>.45){slideLayer(layer,'none');return}
+   /* カードをずらした向き → 反対側の辺がかくれる */
+   slideLayer(layer,adx>ady?(dx>0?'left':'right'):(dy>0?'top':'bottom'));
+ };
+ el.addEventListener('pointerup',finish);
+ el.addEventListener('pointercancel',()=>{dragging=false;el.classList.remove('dragging');el.style.transform='';renderPreview()});
+ el.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();cycleLayer(layer)}});
+}
+function swapLayers(i){
+ if(picked[i]===undefined||picked[i+1]===undefined)return;
+ [picked[i],picked[i+1]]=[picked[i+1],picked[i]];
+ [hideSel[i],hideSel[i+1]]=[hideSel[i+1],hideSel[i]];
+ /* 上に来たカードは全部見える。中に来たカード（hide未設定）は虫の辺／ランダムをかくす */
+ if(i+1===2)hideSel[2]=null;
+ if(i===1&&!hideSel[1]){
+   const c=G.players[ME].hand[picked[1]];
+   hideSel[1]=c.type!=='good'?c.edge:DIRS[Math.floor(Math.random()*4)];
+ }
+ SE.pick();renderHand();renderPreview();
 }
 function onHandTap(i){
  if(!G||G.phase!=='exhibit'||G.players[ME].pack)return;
  const c=G.players[ME].hand[i],last=G.round===G.rounds;
- if(c.type==='twins'&&!last){msg('🐛🐛 TWINSは葉っぱを食べちゃうから、<b>最後のオークション</b>に必ず出品する約束だよ。まだ出せない！');SE.bad();return}
+ if(c.type==='twins'&&!last){msg('🐛🐛 TWINSは最後のオークションに必ず出品する約束だよ。まだ出せない！');SE.bad();return}
  const at=picked.indexOf(i);
  if(at>=0){picked.splice(at,1);hideSel.splice(at,1);hideSel.push(null)}
- else if(picked.length<3){picked.push(i);hideSel[picked.length-1]=c.type!=='good'?c.edge:DIRS[Math.floor(Math.random()*4)]}
+ else if(picked.length<3){picked.push(i);hideSel[picked.length-1]=picked.length===3?null:(c.type!=='good'?c.edge:DIRS[Math.floor(Math.random()*4)])}
  else{msg('パックは3枚までだよ。手持ちをタップして選び直してね。');return}
  SE.pick();renderHand();renderPreview();
+}
+/* ---------- わたしのカード確認（手持ち・出品中・入手。自分の分だけ） ---------- */
+let inspectCardData=null,inspectRot=0;
+function myCardSections(){
+ const me=G.players[ME];
+ const secs=[];
+ if(me.hand.length)secs.push({title:'🖐 手持ち（'+me.hand.length+'枚）',cards:me.hand});
+ if(me.pack&&G.phase!=='result')secs.push({title:'🔔 出品中の自分のパック（下・中・上）',cards:me.pack.cards});
+ if(me.acquired.length)secs.push({title:'🎁 入手したカード（'+me.acquired.length+'枚）',cards:me.acquired});
+ return secs;
+}
+function openMyCards(){
+ if(!G)return;
+ $('inspectStage').classList.add('hidden');
+ const secs=myCardSections();
+ $('myCardsList').innerHTML=secs.length?secs.map((sec,si)=>
+   `<div class="hint" style="font-size:15px;color:#c2436b">${sec.title}</div>
+    <div class="myGrid">${sec.cards.map((c,ci)=>
+      `<div class="myCard"><button type="button" data-my="${si}:${ci}" aria-label="${bugLabel(c)}を大きく見る">${cardHTML(c,null,true)}</button>${bugLabel(c)}</div>`
+    ).join('')}</div>`).join('')
+  :'<div class="hint">まだカードがありません</div>';
+ $('myCardsList').classList.remove('hidden');
+ $('myCardsModal').classList.remove('hidden');
+ document.querySelectorAll('#myCardsList [data-my]').forEach(el=>el.onclick=()=>{
+   const [si,ci]=el.dataset.my.split(':').map(Number);
+   openInspector(myCardSections()[si].cards[ci],myCardSections()[si].title);
+ });
+ SE.tap();
+}
+/* カードを大きく回して4辺を確認する。辺ラベル（上右下左）はカードと一緒に回り、
+   虫のいる辺は赤くなる。相手の未公開カードはここには出てこない。 */
+function openInspector(card,title){
+ if(!card)return;
+ inspectCardData=card;inspectRot=0;
+ $('myCardsList').classList.add('hidden');
+ $('inspectStage').classList.remove('hidden');
+ $('myCardsModal').classList.remove('hidden');
+ renderInspector(title);
+ SE.pick();
+}
+function renderInspector(title){
+ const c=inspectCardData;if(!c)return;
+ const edgeLabs=DIRS.map(e=>
+   `<span class="edgeLab ${e} ${c.type!=='good'&&c.edge===e?'hasBug':''}">${DIR_JA[e]}</span>`).join('');
+ $('inspectCard').innerHTML=cardHTML(c,null,true)+edgeLabs;
+ $('inspectCard').style.transform=`rotate(${inspectRot}deg)`;
+ const check=DIRS.map(e=>DIR_JA[e]+'辺：'+(c.type!=='good'&&c.edge===e
+   ?(c.type==='twins'?'🐛🐛 虫2匹！':'🐛 虫あり！'):'なし')).join('　');
+ $('inspectSummary').innerHTML=(title?esc(title.replace(/（.*）/,''))+'<br>':'')+
+   (c.type==='good'?'🍓 良いイチゴ（虫なし）'
+     :`${c.type==='twins'?'🐛🐛 TWINS':'🐛 虫つき'}：虫は<b>${DIR_JA[c.edge]}辺</b>にいるよ`)+
+   `<br><small>${check}</small>`;
+ $('inspectEdgeBtns').innerHTML=DIRS.map(e=>
+   `<button type="button" data-edge="${e}" class="${c.type!=='good'&&c.edge===e?'on':''}">${DIR_JA[e]}辺を上へ${c.type!=='good'&&c.edge===e?'🐛':''}</button>`).join('');
+ document.querySelectorAll('#inspectEdgeBtns [data-edge]').forEach(el=>el.onclick=()=>{
+   /* その辺が画面の上に来る回転角（上0/右-90/下180/左90）へ最短で回す */
+   const target={top:0,right:-90,bottom:180,left:90}[el.dataset.edge];
+   let d=((target-inspectRot)%360+540)%360-180;
+   inspectRot+=d;SE.tap();renderInspector(title);
+ });
 }
 /* ---------- action UI ---------- */
 function onPackTap(idx){
@@ -1124,6 +1374,31 @@ if(HAS_DOM){
  $('helpBtn').onclick=()=>$('helpModal').classList.remove('hidden');
  $('helpBtn2').onclick=()=>$('helpModal').classList.remove('hidden');
  $('helpClose').onclick=()=>$('helpModal').classList.add('hidden');
+ $('myCardsBtn').onclick=openMyCards;
+ $('myCardsBtnResult').onclick=openMyCards;
+ $('myCardsClose').onclick=()=>$('myCardsModal').classList.add('hidden');
+ $('inspectBack').onclick=openMyCards;
+ $('inspectRotL').onclick=()=>{inspectRot-=90;SE.tap();renderInspector()};
+ $('inspectRotR').onclick=()=>{inspectRot+=90;SE.tap();renderInspector()};
+ $('cycle0Btn').onclick=()=>cycleLayer(0);
+ $('cycle1Btn').onclick=()=>cycleLayer(1);
+ $('swap01Btn').onclick=()=>swapLayers(0);
+ $('swap12Btn').onclick=()=>swapLayers(1);
+ /* 大きいカードをドラッグで回す（離すと90°単位に吸着）。タップで右回転 */
+ (()=>{const el=$('inspectWrap');let sx=0,startRot=0,dragging=false;
+   el.addEventListener('pointerdown',e=>{dragging=true;sx=e.clientX;startRot=inspectRot;
+     $('inspectCard').style.transition='none';
+     try{el.setPointerCapture(e.pointerId)}catch(_){}e.preventDefault()});
+   el.addEventListener('pointermove',e=>{if(!dragging)return;
+     inspectRot=startRot+(e.clientX-sx)*.6;
+     $('inspectCard').style.transform=`rotate(${inspectRot}deg)`});
+   const finish=e=>{if(!dragging)return;dragging=false;
+     $('inspectCard').style.transition='';
+     inspectRot=Math.abs(e.clientX-sx)<9?startRot+90:Math.round(inspectRot/90)*90;
+     SE.tap();renderInspector()};
+   el.addEventListener('pointerup',finish);
+   el.addEventListener('pointercancel',()=>{dragging=false;$('inspectCard').style.transition='';inspectRot=Math.round(inspectRot/90)*90;renderInspector()});
+ })();
  $('autoBtn').onclick=()=>{
    if(!G||G.phase!=='exhibit'||G.players[ME].pack)return;
    const me=G.players[ME],last=G.round===G.rounds;
@@ -1214,7 +1489,7 @@ if(HAS_DOM){
 if(typeof module!=='undefined'&&module.exports){
  module.exports={buildDeck,newGameState,legalMoves,applyExhibit,applyAction,resolveStep,
    scoreOf,bugsOf,bugCardsOf,goodOf,exposedBugs,cpuExhibitChoice,cpuActionChoice,buyPrice,
-   writeState,fetchRoom,isRoomExpired,cardHTML,
+   writeState,fetchRoom,isRoomExpired,cardHTML,stackLayout,stackBugVisibility,stackHTML,
    _setRoom:(code,token,id)=>{roomCode=code;roomToken=token;if(id)myId=id},
    _getG:()=>G};
 }
