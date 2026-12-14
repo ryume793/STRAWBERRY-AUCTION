@@ -304,9 +304,9 @@ input.code{font-size:26px;letter-spacing:.35em;font-weight:900}
 <div id="helpModal" class="modal hidden"><div class="box">
   <h2>📖 あそびかた</h2>
   <p><b>目的</b>：最後に良いイチゴを一番多く集めた人の勝ち！</p>
-  <p><b>カード</b>：良いイチゴ39枚／虫つき8枚（虫の場所は上下左右×2枚）／TWINS（双子の虫）1枚の計48枚。4人戦は手持ち12枚・コイン4枚・全4回、3人戦は手持ち15枚（中央の農協に3枚公開）・コイン5枚・全5回。</p>
+  <p><b>カード</b>：良いイチゴ39枚／虫つき8枚（虫の場所は上下左右×2枚）／TWINS（双子の虫・上辺に2匹）1枚の計48枚。4人戦は手持ち12枚・コイン4枚・全4回、3人戦は手持ち15枚（中央の農協に3枚公開）・コイン5枚・全5回。</p>
   <p><b>① 出品</b>：毎回、手持ちから3枚を実際に重ねてパック出品。一番上は全部見えるけど、下と中はカードをずらして、上下左右の1辺を上のカードの下にかくせる（<b>下・中それぞれかくせるのは1辺だけ</b>。虫を最大2匹かくせる）。斜めに大きくずらせば全部見せることもできる。良いイチゴでも「かくしてるフリ」がブラフになる！ 出品画面では下・中のカードをドラッグ（タップでも可）してずらし、プレビューがそのまま場の見た目になります。TWINSは最後の回に必ず出品。</p>
-  <p><b>虫の辺の確認</b>：名前の下の「🐛○匹」をタップすると、その人が引き取った虫が上下左右のどの辺についていたか確認できます（TWINSは同じ辺に2匹）。</p>
+  <p><b>虫の辺の確認</b>：名前の下の「🐛○匹」をタップすると、その人が引き取った虫が上下左右のどの辺についていたか確認できます（TWINSは上辺に2匹）。</p>
   <p><b>② 買う／チェック（順番制）</b>：全員のパックがそろったら、順番に1人1アクション。コイン1枚で<b>買う</b>（3枚全部もらえる。すでに買われているパックは、多く払って上乗せできる。上乗せされた人はコインが戻り、もう一度自分の番が来る）か<b>チェック</b>（虫がいるか確かめる。まだ誰も付いていないパックだけ）。コインがある人は必ず買うかチェックする。コインが無い人・買える／チェックできるパックが無い人はパス。</p>
   <p><b>チェック成功</b>（虫がいた）：出品者からコイン1枚＋パックの良いイチゴをもらえる。虫も引き取るか選べる。出品者にコインが無ければ、代わりに出品者の手持ち（獲得済み）の良いイチゴを2個までもらえる。</p>
   <p><b>チェック失敗</b>（虫がいない）：パックは全部出品者のもの。払ったコインも出品者へ！</p>
@@ -343,12 +343,14 @@ const rnd=(a,b)=>a+Math.random()*(b-a);
 const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 const bugsOf=cards=>cards.reduce((s,c)=>s+(c.type==='twins'?2:c.type==='bug'?1:0),0);
 const bugCardsOf=cards=>cards.filter(c=>c.type!=='good').length;
+/* TWINSの虫2匹は常に上辺（ヘタの後ろ）。旧データで他の辺でも上として扱う */
+const edgeOf=c=>c.type==='twins'?'top':c.edge;
 const goodOf=cards=>cards.filter(c=>c.type==='good').length;
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
 function buildDeck(){const d=[];for(let i=0;i<39;i++)d.push({type:'good',edge:null});
  DIRS.forEach(e=>{d.push({type:'bug',edge:e});d.push({type:'bug',edge:e})});
- d.push({type:'twins',edge:DIRS[Math.floor(Math.random()*4)]});return shuffle(d)}
+ d.push({type:'twins',edge:'top'});return shuffle(d)}
 
 /* playersMeta: [{name,cpu,clientId}] 長さn */
 function newGameState(n,diff,playersMeta,mode){
@@ -392,7 +394,7 @@ function applyExhibit(G,seat,cards,hide){
  const hand=p.hand.slice();const taken=[];
  for(const c of cards){
    let i=hand.indexOf(c);
-   if(i<0)i=hand.findIndex(h=>h.type===c.type&&h.edge===c.edge);
+   if(i<0)i=hand.findIndex(h=>h.type===c.type&&edgeOf(h)===edgeOf(c));
    if(i<0)return false;
    taken.push(hand.splice(i,1)[0]);
  }
@@ -509,7 +511,7 @@ function scoreOf(p){
 }
 /* パックで見えている虫（公開情報） */
 function exposedBugs(pack){
- return pack.cards.filter((c,j)=>c.type!=='good'&&(j===2||!pack.hide[j]||pack.hide[j]==='none'||pack.hide[j]!==c.edge));
+ return pack.cards.filter((c,j)=>c.type!=='good'&&(j===2||!pack.hide[j]||pack.hide[j]==='none'||pack.hide[j]!==edgeOf(c)));
 }
 /* ---------- パックの重なり配置（実際の置き方） ----------
    hide[i]=かくす辺。下・中のカードは、かくす辺が上のカードの下に入る向きへずらす
@@ -557,8 +559,7 @@ const BUG_BOX={top:[.299,.206,.503,.411],right:[.774,.587,.978,.791],
 /* TWINSイモムシペアの頭2つの外接矩形（カード幅単位・twinsSVG の配置と一致）。
    かくした辺と一致すれば絵自体を描かない＝両匹とも0%（完全にかくれる）。
    一致しない置き方では、ペアかTWINS文字のどちらかが十分見えることを検証する。 */
-const TWINS_BOX={top:[.305,.230,.695,.434],bottom:[.305,1.022,.695,1.226],
- left:[.002,.534,.206,.922],right:[.794,.534,.998,.922]};
+const TWINS_BOX=[.305,.230,.695,.434]; /* 上辺固定 */
 const TWINS_TEXT_BOX=[.30,.02,.70,.11];
 function boxVisibility(pos,layer,b){
  const n=24;let vis=0;
@@ -584,8 +585,8 @@ function stackTwinsVisibility(hide){
  const {pos}=stackLayout(hide);
  return [0,1].map(layer=>{
    const out={};
-   DIRS.forEach(e=>{out[e]=Math.max(boxVisibility(pos,layer,TWINS_BOX[e]),
-     boxVisibility(pos,layer,TWINS_TEXT_BOX))});
+   out.top=Math.max(boxVisibility(pos,layer,TWINS_BOX),
+     boxVisibility(pos,layer,TWINS_TEXT_BOX));
    return out;
  });
 }
@@ -616,7 +617,7 @@ function cpuExhibitChoice(G,seat){
  const hide=chosen.map((x,i)=>{
    if(i===2)return null;
    if(G.diff==='easy'&&Math.random()<.4)return DIRS[Math.floor(Math.random()*4)];
-   return x.c.type!=='good'?x.c.edge:DIRS[Math.floor(Math.random()*4)];
+   return x.c.type!=='good'?edgeOf(x.c):DIRS[Math.floor(Math.random()*4)];
  });
  return {cards:chosen.map(x=>x.c),hide};
 }
@@ -745,10 +746,10 @@ function toggleSound(){soundOn=!soundOn;store.set('sa_sound',soundOn);setSoundBt
  if(soundOn){audio();if(gatePassed&&!(G&&G.phase==='result'))startBGM()}else stopBGM()}
 
 /* ---------- card art ---------- */
-/* カード絵柄（提案v4-1 王道フラット）。座標は viewBox 100x140（カード幅=100）。
-   イチゴ: 中心x=50・上端y=33.6・幅66・高さ78.4（肩が丸く張り先端も丸い）。
+/* カード絵柄。座標は viewBox 100x140（カード幅=100）。
+   イチゴ: 🍓絵文字そのもの（中心x=50、実はおおよそ幅67・上端y≈39・先端y≈111）。
    虫: 頭の半径10.23、頭中心・体の向き・顔の向きは v3/v4 の固定座標そのまま
-   （上=ヘタの後ろ／左右=中央やや上／下=先端の下／TWINS=ヘタの後ろに2匹）。
+   （上=ヘタの後ろ／左右=中央やや上／下=先端の下／TWINS=常に上辺・ヘタの後ろに2匹）。
    虫を先に描きイチゴで体を覆うので、顔だけのぞく見た目になる。 */
 const ART_BROWN='#4a3428';
 const f1=n=>Math.round(n*10)/10;
@@ -768,65 +769,27 @@ function wormSVG(hx,hy,angleDeg,faceUpDeg){
  const mouth=[0,1,2,3,4].map(i=>P(-.62+i*.31,-.28+(i%2?.26:0)).join(',')).join(' ');
  return s+`<polyline points="${mouth}" fill="none" stroke="${ART_BROWN}" stroke-width="1.13" stroke-linecap="round" stroke-linejoin="round"/></g>`;
 }
-/* 種: 輪郭に沿う半幅表から、行ごとに左右対称・千鳥で置く。
-   縁から4.8以上あけ、間隔約8.8、先端ほど小さく、表面に沿って少し傾ける。 */
-function seedsSVG(){
- const hwT=[[.10,29],[.20,32.5],[.30,33.3],[.40,32],[.50,29.5],[.60,26],[.70,21.5],[.80,16],[.90,10]];
- const hwAt=fy=>{for(let i=1;i<hwT.length;i++)if(fy<=hwT[i][0]){const[a,b]=hwT[i-1],[c,d]=hwT[i];return b+(d-b)*(fy-a)/(c-a)}return 10};
- let s='';
- [.15,.25,.35,.45,.55,.65,.75,.85].forEach((fy,ri)=>{
-  const hw=hwAt(fy),lim=hw-4.8,y=33.6+78.4*fy;
-  const sets=[0,.5].map(ph=>{const o=[];for(let k=-5;k<=5;k++){const x=(k+ph)*8.8;if(Math.abs(x)<=lim)o.push(x)}return o});
-  const target=2*hw/9.2;
-  const offs=Math.abs(sets[0].length-target)<=Math.abs(sets[1].length-target)?sets[0]:sets[1];
-  const rx=f1(1.62-fy*.28),ry=f1(2.38-fy*.55);
-  offs.forEach(x=>{
-   const cx=f1(50+x),tilt=f1(x/hw*11);
-   s+=`<ellipse cx="${cx}" cy="${f1(y)}" rx="${rx}" ry="${ry}" fill="#fff0cd" transform="rotate(${tilt} ${cx} ${f1(y)})"/>`;
-  });
- });
- return s;
-}
-/* ヘタ: 小さい葉を5枚。左右に寝る葉＋立つ葉3枚（中央が一番高い）、
-   尖った楕円形に葉脈、付け根は小さな襟でまとめる（🍓のヘタ）。 */
-function leafSVG(bx,by,tx,ty,w){
- const dx=tx-bx,dy=ty-by,len=Math.hypot(dx,dy),px=-dy/len*w/2,py=dx/len*w/2;
- const mx=bx+dx*.42,my=by+dy*.42;
- const c1=[f1(mx+px),f1(my+py)],c2=[f1(mx-px),f1(my-py)];
- const vein=[f1(bx+dx*.16),f1(by+dy*.16),f1(bx+dx*.86),f1(by+dy*.86)];
- return `<path d="M${bx} ${by} Q${c1[0]} ${c1[1]} ${tx} ${ty} Q${c2[0]} ${c2[1]} ${bx} ${by}Z" fill="#6aa84f" stroke="${ART_BROWN}" stroke-width="1.2" stroke-linejoin="round"/>`
-  +`<path d="M${vein[0]} ${vein[1]} L${vein[2]} ${vein[3]}" stroke="#4c7a3f" stroke-width="1" stroke-linecap="round"/>`;
-}
-function calyxSVG(){
- return leafSVG(46,37,24.5,33.5,9)+leafSVG(54,37,75.5,33.5,9)
-  +leafSVG(47,36,34.5,19,6.8)+leafSVG(53,36,65.5,19,6.8)
-  +leafSVG(50,36,50,16.5,8.6)
-  +`<ellipse cx="50" cy="36.4" rx="10" ry="3.2" fill="#6aa84f" stroke="${ART_BROWN}" stroke-width="1.2"/>`;
-}
+/* イチゴは🍓絵文字そのものを使う（全カード共通）。
+   虫の固定座標に合うよう、実がカード中央（x≈17〜83・y≈39〜111）に来る大きさ・位置。 */
 function berryArtSVG(){
- return `<path d="M50 33.6 C72.4 33.2 84.3 41.4 83.3 57.1 C81.7 79.1 67.2 101 53.6 110.1 C51.3 112 48.7 112 46.4 110.1 C32.8 101 18.3 79.1 16.7 57.1 C15.7 41.4 27.6 33.2 50 33.6Z" fill="#e94f4f" stroke="${ART_BROWN}" stroke-width="1.5" stroke-linejoin="round"/>`
-  +seedsSVG()+calyxSVG();
+ return '<text x="50" y="111" text-anchor="middle" font-size="78" '
+  +'font-family="\"Apple Color Emoji\",\"Segoe UI Emoji\",\"Noto Color Emoji\",sans-serif">🍓</text>';
 }
 /* 虫1匹の固定配置（頭中心・体の角度・顔の上方向） */
 const WORM_POS={
  top:[40.1,30.9,4,-90], right:[87.6,68.9,148,0],
  bottom:[62.5,112.8,205,90], left:[12.4,69.7,32,180]};
-/* TWINS: 上辺はv4の構図（ヘタの後ろに2匹）。他の辺はその構図を
-   イチゴ中心(50,72.8)の周りに回した配置で、頭の大きさ・間隔は同じ。 */
-const TWINS_POS={
- top:[[40.8,33.2,168,-90],[59.2,33.2,12,-90]],
- right:[[89.6,63.6,258,0],[89.6,82,102,0]],
- bottom:[[59.2,112.4,348,90],[40.8,112.4,192,90]],
- left:[[10.4,82,78,180],[10.4,63.6,-78,180]]};
+/* TWINS: 常に上辺。ヘタの後ろから2匹並んで顔を出す（左右下の配置は廃止）。 */
+const TWINS_POS=[[40.8,33.2,168,-90],[59.2,33.2,12,-90]];
 function cardArtSVG(type,edge){
  let worms='';
  if(type==='bug'&&WORM_POS[edge])worms=wormSVG(...WORM_POS[edge]);
- else if(type==='twins')worms=(TWINS_POS[edge]||TWINS_POS.top).map(w=>wormSVG(...w)).join('');
+ else if(type==='twins')worms=TWINS_POS.map(w=>wormSVG(...w)).join('');
  const label=type==='twins'?'<text x="50" y="13" text-anchor="middle" font-size="12.5" font-weight="900" letter-spacing="1" fill="#4a3428">TWINS</text>':'';
  return `<svg class="cardArt" viewBox="0 0 100 140" aria-label="${type==='twins'?'TWINS 虫2匹':type==='bug'?'虫つきイチゴ':'いちご'}">${worms}${berryArtSVG()}${label}</svg>`;
 }
 function berrySVG(){return cardArtSVG('good',null)}
-function twinsSVG(edge){return cardArtSVG('twins',edge)}
+function twinsSVG(){return cardArtSVG('twins','top')}
 /* ストーリー・羽化演出用の横向きイモムシ（カードと同じ絵柄） */
 function caterSVG(n){
  const cols=['#ee964b','#f4d35e','#8ac926','#6a9cc6','#5b7cb4','#9b7ebd'];
@@ -851,8 +814,8 @@ function butterflySVG(){return `<svg viewBox="0 0 100 80" width="100%">
 function cardHTML(card,hide,reveal){
  const isBug=card.type!=='good';
  const hidden=hide&&hide!=='none';
- const showBug=isBug&&(reveal||!hidden||hide!==card.edge);
- return `<div class="card">${showBug?cardArtSVG(card.type,card.edge):berrySVG()}</div>`;
+ const showBug=isBug&&(reveal||!hidden||hide!==edgeOf(card));
+ return `<div class="card">${showBug?cardArtSVG(card.type,edgeOf(card)):berrySVG()}</div>`;
 }
 /* 3枚パックを実際の重なりで描く（出品プレビュー・場・CPU・オンライン共通）。
    reveal 時（精算）は重なりを解いて横に広げ、かくれていた虫も全部見せる。
@@ -876,7 +839,7 @@ function stackHTML(cards,hide,reveal,opts){
 }
 function bugLabel(c){
  if(c.type==='good')return '🍓 良いイチゴ';
- return (c.type==='twins'?'🐛🐛 TWINS（2匹）':'🐛 虫つき')+'・'+DIR_JA[c.edge]+'辺';
+ return (c.type==='twins'?'🐛🐛 TWINS（2匹）':'🐛 虫つき')+'・'+DIR_JA[edgeOf(c)]+'辺';
 }
 
 /* ---------- story ---------- */
@@ -977,7 +940,7 @@ function hideCaption(layer,card,hide){
  const name=['下','中'][layer],above=['中','上'][layer];
  if(!card)return `${name}：まだ選んでないよ`;
  const bugNote=card.type==='good'?'（虫なし）'
-   :(hide===card.edge?'（🐛虫はここ！）':`（🐛虫は${DIR_JA[card.edge]}辺・見えてる）`);
+   :(hide===edgeOf(card)?'（🐛虫はここ！）':`（🐛虫は${DIR_JA[edgeOf(card)]}辺・見えてる）`);
  if(!hide||hide==='none')return `${name}：斜めにずらして全部見せる${bugNote}`;
  return `${name}：${DIR_JA[hide]}辺が${above}カードの下にかくれる${bugNote}`;
 }
@@ -988,7 +951,7 @@ function renderPreview(){
  $('preview').innerHTML=stackHTML(cards,hideSel,false,{stageH:330,labels:true,layerAttr:true});
  $('previewCaption').innerHTML=
    hideCaption(0,cards[0],hideSel[0])+'<br>'+hideCaption(1,cards[1],hideSel[1])+
-   (cards[2]?`<br>上：全部見える${cards[2].type==='good'?'（虫なし）':`（🐛虫は${DIR_JA[cards[2].edge]}辺）`}`:'<br>上：まだ選んでないよ');
+   (cards[2]?`<br>上：全部見える${cards[2].type==='good'?'（虫なし）':`（🐛虫は${DIR_JA[edgeOf(cards[2])]}辺）`}`:'<br>上：まだ選んでないよ');
  document.querySelectorAll('#preview [data-layer]').forEach(el=>attachStackDrag(el,+el.dataset.layer));
  const last=G.round===G.rounds;
  const twinsOk=!last||!me.hand.some(c=>c.type==='twins')||picked.some(i=>me.hand[i].type==='twins');
@@ -1040,7 +1003,7 @@ function swapLayers(i){
  if(i+1===2)hideSel[2]=null;
  if(i===1&&!hideSel[1]){
    const c=G.players[ME].hand[picked[1]];
-   hideSel[1]=c.type!=='good'?c.edge:DIRS[Math.floor(Math.random()*4)];
+   hideSel[1]=c.type!=='good'?edgeOf(c):DIRS[Math.floor(Math.random()*4)];
  }
  SE.pick();renderHand();renderPreview();
 }
@@ -1050,15 +1013,15 @@ function onHandTap(i){
  if(c.type==='twins'&&!last){msg('🐛🐛 TWINSは最後のオークションに必ず出品する約束だよ。まだ出せない！');SE.bad();return}
  const at=picked.indexOf(i);
  if(at>=0){picked.splice(at,1);hideSel.splice(at,1);hideSel.push(null)}
- else if(picked.length<3){picked.push(i);hideSel[picked.length-1]=picked.length===3?null:(c.type!=='good'?c.edge:DIRS[Math.floor(Math.random()*4)])}
+ else if(picked.length<3){picked.push(i);hideSel[picked.length-1]=picked.length===3?null:(c.type!=='good'?edgeOf(c):DIRS[Math.floor(Math.random()*4)])}
  else{msg('パックは3枚までだよ。手持ちをタップして選び直してね。');return}
  SE.pick();renderHand();renderPreview();
 }
 /* ---------- 引き取った虫の辺内訳（名前下の🐛○匹タップ） ----------
-   入手した虫は公開情報。TWINSは同じ辺に2匹として数える。 */
+   入手した虫は公開情報。TWINSは上辺に2匹として数える。 */
 function bugEdgesOf(cards){
  const out={top:0,right:0,bottom:0,left:0};
- cards.forEach(c=>{if(c.type==='bug')out[c.edge]+=1;else if(c.type==='twins')out[c.edge]+=2});
+ cards.forEach(c=>{if(c.type==='bug')out[c.edge]+=1;else if(c.type==='twins')out.top+=2});
  return out;
 }
 function openBugEdges(seat){
@@ -1525,7 +1488,7 @@ if(HAS_DOM){
    if(last&&me.hand.some(c=>c.type==='twins')&&!picked.some(i=>me.hand[i].type==='twins'))
      picked[0]=me.hand.findIndex(c=>c.type==='twins');
    picked.sort((a,b)=>(me.hand[b].type!=='good')-(me.hand[a].type!=='good'));
-   hideSel=picked.map(i=>me.hand[i].type!=='good'?me.hand[i].edge:DIRS[Math.floor(Math.random()*4)]);
+   hideSel=picked.map(i=>me.hand[i].type!=='good'?edgeOf(me.hand[i]):DIRS[Math.floor(Math.random()*4)]);
    SE.pick();renderHand();renderPreview();
  };
  $('confirmBtn').onclick=async()=>{
