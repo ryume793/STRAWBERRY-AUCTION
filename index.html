@@ -750,7 +750,7 @@ function toggleSound(){soundOn=!soundOn;store.set('sa_sound',soundOn);setSoundBt
 
 /* ---------- card art ---------- */
 /* カード絵柄。座標は viewBox 100x140（カード幅=100）。
-   イチゴ: 🍓絵文字を30°回して縦向きに（中心(50,75)、実はおおよそx20〜80・y36〜114）。
+   イチゴ: 🍓絵文字を30°回して縦向きに。絵文字のインク中心をカード中心(50,70)に合わせる。
    虫: 頭の半径10.23、頭中心・体の向き・顔の向きは v3/v4 の固定座標そのまま
    （上=ヘタの後ろ／左右=中央やや上／下=先端の下／TWINS=常に上辺・ヘタの後ろに2匹）。
    虫を先に描きイチゴで体を覆うので、顔だけのぞく見た目になる。 */
@@ -773,11 +773,15 @@ function wormSVG(hx,hy,angleDeg,faceUpDeg){
  return s+`<polyline points="${mouth}" fill="none" stroke="${ART_BROWN}" stroke-width="1.13" stroke-linecap="round" stroke-linejoin="round"/></g>`;
 }
 /* イチゴは🍓絵文字そのものを使う（全カード共通）。
-   🍓はヘタが左上・先端が右下の斜め向きなので、実の中心（50,75）を軸に
-   時計回り30°回して縦向きに立てる。虫の大きさ・位置は固定座標のまま。 */
+   🍓はヘタが左上・先端が右下の斜め向きなので時計回り30°回して縦向きに立てる。
+   絵文字のインク中心はベースラインの約0.34em上にあるので、dy="0.34em" で
+   インク中心を原点に置き、translate(50,70) でカード中心に合わせる。
+   （旧: y=111・回転軸(50,75)ではインク中心が左下にずれた）
+   大きさは中心に置いても固定位置の虫の顔がのぞく70。虫の大きさ・位置は固定座標のまま。 */
 function berryArtSVG(){
- return '<text x="50" y="111" text-anchor="middle" font-size="78" transform="rotate(30 50 75)" '
-  +'font-family="\"Apple Color Emoji\",\"Segoe UI Emoji\",\"Noto Color Emoji\",sans-serif">🍓</text>';
+ return '<g transform="translate(50 70) rotate(30)">'
+  +'<text x="0" y="0" dy="0.34em" text-anchor="middle" font-size="70" '
+  +'font-family="\"Apple Color Emoji\",\"Segoe UI Emoji\",\"Noto Color Emoji\",sans-serif">🍓</text></g>';
 }
 /* 虫1匹の固定配置（頭中心・体の角度・顔の上方向） */
 const WORM_POS={
